@@ -51,8 +51,8 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
         await loginWithEmail(email, password, remember);
         onClose();
       } else if (mode === 'register') {
-        if (nome.trim().length < 2) {
-          throw new Error('Por favor, escolha seu nome de usuário.');
+        if (nome.trim().length < 3) {
+          throw new Error('Por favor, coloque seu nome completo.');
         }
         if (password !== confirmPassword) {
           throw new Error('As senhas não coincidem.');
@@ -167,18 +167,18 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
           <form onSubmit={handleSubmit} className="space-y-3.5">
             {mode === 'register' && (
               <div>
-                <label className="block text-xs font-medium text-purple-200 mb-1">
-                  Nome de usuário (aparecerá nas suas fotos e no telão)
+                <label className="block text-xs font-bold text-amber-200 mb-1">
+                  Coloque seu nome completo (aparecerá nas suas fotos)
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-purple-300 absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
-                    maxLength={40}
+                    maxLength={50}
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
-                    placeholder="Ex: Mariana Silva, Tia Neide..."
+                    placeholder="Coloque seu nome completo (Ex: Mariana Silva)"
                     className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300"
                   />
                 </div>

@@ -68,8 +68,8 @@ export function AuthProvider({ children }) {
       try {
         const snap = await getDoc(userRef);
         if (!snap.exists()) {
-          // Não preenche o nome automaticamente pelo e-mail nem pelo Google:
-          // deixa hasChosenName: false para o usuário escolher seu nome de exibição.
+          // Primeiro acesso: cria o perfil sem preencher nome automaticamente,
+          // garantindo que o modal "Coloque seu nome completo" abra imediatamente.
           const initialProfile = {
             uid: firebaseUser.uid,
             nome: '',
@@ -136,7 +136,7 @@ export function AuthProvider({ children }) {
     await updateProfile(cred.user, { displayName: cleanName });
 
     const isDefaultAdmin = ADMIN_EMAILS.includes(cleanEmail);
-    await setDoc(doc(db, 'users', cred.user.uid), {
+    const newProfile = {
       uid: cred.user.uid,
       nome: cleanName,
       hasChosenName: true,
@@ -145,12 +145,53 @@ export function AuthProvider({ children }) {
       status: 'active',
       lgpdAccepted: true,
       createdAt: serverTimestamp(),
-    });
+    };
+    await setDoc(doc(db, 'users', cred.user.uid), newProfile);
+    setProfile(newProfile);
     return cred;
   };
 
   const loginWithGoogle = async () => {
-    return signInWithPopup(auth, googleProvider);
+    const cred = await signInWithPopup(auth, googleProvider);
+    const firebaseUser = cred.user;
+    const emailLower = (firebaseUser.email || '').toLowerCase().trim();
+    const isDefaultAdmin = ADMIN_EMAILS.includes(emailLower);
+    const userRef = doc(db, 'users', firebaseUser.uid);
+
+    try {
+      const snap = await getDoc(userRef);
+      if (!snap.exists()) {
+        const firstTimeProfile = {
+          uid: firebaseUser.uid,
+          nome: '',
+          hasChosenName: false,
+          email: emailLower,
+          role: isDefaultAdmin ? 'admin' : 'guest',
+          status: 'active',
+          lgpdAccepted: true,
+          createdAt: serverTimestamp(),
+        };
+        await setDoc(userRef, firstTimeProfile);
+        setProfile(firstTimeProfile);
+      } else {
+        const data = snap.data();
+        setProfile({
+          ...data,
+          role: isDefaultAdmin ? 'admin' : data.role || 'guest',
+        });
+      }
+    } catch {
+      setProfile({
+        uid: firebaseUser.uid,
+        nome: '',
+        hasChosenName: false,
+        email: emailLower,
+        role: isDefaultAdmin ? 'admin' : 'guest',
+        status: 'active',
+      });
+    }
+
+    return cred;
   };
 
   const resetPassword = async (email) => {
@@ -163,9 +204,9 @@ export function AuthProvider({ children }) {
 
   const saveChosenUsername = async (chosenName) => {
     if (!user) throw new Error('Faça login primeiro.');
-    const cleanName = (chosenName || '').trim();
-    if (cleanName.length < 2) {
-      throw new Error('Digite um nome de usuário com pelo menos 2 letras.');
+    const cleanName = (chosenName || '').trim().replace(/\s+/g, ' ');
+    if (cleanName.length < 3) {
+      throw new Error('Por favor, coloque seu nome completo.');
     }
 
     await setDoc(
@@ -180,6 +221,13 @@ export function AuthProvider({ children }) {
       },
       { merge: true }
     );
+
+    setProfile((prev) => ({
+      ...(prev || {}),
+      uid: user.uid,
+      nome: cleanName,
+      hasChosenName: true,
+    }));
 
     try {
       await updateProfile(user, { displayName: cleanName });
@@ -214,10 +262,13 @@ export function AuthProvider({ children }) {
   const isAdmin = profile?.role === 'admin';
   const isBlocked = profile?.status === 'blocked';
   const hasChosenName = Boolean(
-    profile && profile.nome && profile.nome.trim().length >= 2 && profile.hasChosenName !== false
+    profile &&
+      typeof profile.nome === 'string' &&
+      profile.nome.trim().length >= 3 &&
+      profile.hasChosenName === true
   );
   const needsUsername = Boolean(user && !loading && profile !== null && !hasChosenName);
-  const displayName = hasChosenName ? profile.nome.trim() : 'Escolher nome...';
+  const displayName = hasChosenName ? profile.nome.trim() : 'Coloque seu nome completo';
 
   return (
     <AuthContext.Provider

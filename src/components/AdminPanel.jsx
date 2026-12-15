@@ -664,7 +664,7 @@ export function AdminPanel({
               <table className="w-full text-left border-collapse text-sm min-w-[620px]">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 text-xs uppercase">
-                    <th className="py-3 px-3">Nome Escolhido</th>
+                    <th className="py-3 px-3">Nome Completo</th>
                     <th className="py-3 px-3">E-mail</th>
                     <th className="py-3 px-3">Perfil</th>
                     <th className="py-3 px-3">Publicações</th>
@@ -682,7 +682,7 @@ export function AdminPanel({
                       return (
                         <tr key={guest.id} className="hover:bg-purple-50/40">
                           <td className="py-3 px-3 font-semibold text-slate-900">
-                            {guest.nome || <span className="text-slate-400 italic">Ainda não escolheu</span>}
+                            {guest.nome || <span className="text-slate-400 italic">Ainda não informou</span>}
                           </td>
                           <td className="py-3 px-3 text-slate-600">{guest.email}</td>
                           <td className="py-3 px-3">

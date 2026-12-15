@@ -338,7 +338,7 @@ function MainPlatform() {
                   <button
                     type="button"
                     onClick={() => setEditUsernameOpen(true)}
-                    title="Toque para escolher ou alterar seu nome de usuário"
+                    title="Toque para colocar ou alterar seu nome completo"
                     className="flex-1 py-2 px-4 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 font-semibold text-xs sm:text-sm truncate flex items-center justify-center gap-1.5 shadow transition"
                   >
                     <span className="truncate">nome: {displayName}</span>
@@ -410,7 +410,7 @@ function MainPlatform() {
             </button>
             {showMobileSteps && (
               <div className="mt-2 p-3 rounded-2xl bg-black/35 border border-white/15 text-xs text-purple-100 space-y-1">
-                <p>1. Entre e escolha seu nome de usuário.</p>
+                <p>1. Entre e coloque seu nome completo.</p>
                 <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
                 <p>3. Publique sua lembrança no botão + abaixo.</p>
                 <p>4. Veja sua foto aparecer na galeria coletiva e no telão!</p>
@@ -479,7 +479,7 @@ function MainPlatform() {
                 <button
                   type="button"
                   onClick={() => setEditUsernameOpen(true)}
-                  title="Clique para escolher ou alterar seu nome de usuário"
+                  title="Clique para colocar ou alterar seu nome completo"
                   className="w-full py-2.5 pl-5 pr-16 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 text-center font-medium text-base shadow truncate cursor-pointer flex items-center justify-center gap-1.5 transition"
                 >
                   <span className="truncate">nome: {displayName}</span>
@@ -539,7 +539,7 @@ function MainPlatform() {
             <p className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">
               ✦ Como participar:
             </p>
-            <p>1. Entre e escolha seu nome de usuário.</p>
+            <p>1. Entre e coloque seu nome completo.</p>
             <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
             <p>3. Publique sua lembrança.</p>
             <p>4. Veja sua foto aparecer na galeria coletiva da festa!</p>
@@ -735,7 +735,6 @@ function MainPlatform() {
         </div>
       )}
 
-      {/* Lightbox ampliado compatível com iPhone (HEIC -> WebP/JPG) e sem borda preta */}
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
@@ -838,7 +837,7 @@ function MainPlatform() {
         </div>
       )}
 
-      {/* Modal automático ou manual para o convidado escolher seu nome de usuário */}
+      {/* Modal automático no primeiro login com Google: "Coloque seu nome completo" */}
       <UsernameModal
         isOpen={needsUsername || editUsernameOpen}
         required={needsUsername}

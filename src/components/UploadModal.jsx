@@ -238,7 +238,6 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
             className="hidden"
           />
 
-          {/* Identificação do nome escolhido pelo usuário */}
           <div className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-amber-300/25 text-xs sm:text-sm">
             <span className="truncate text-purple-100">
               Postando como: <strong className="text-amber-300">{displayName}</strong>
