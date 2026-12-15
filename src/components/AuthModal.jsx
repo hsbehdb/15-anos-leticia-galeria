@@ -92,10 +92,10 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
       <div className="relative w-full max-w-md bg-gradient-to-b from-[#240f42] to-[#160829] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/25 shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-white/10">
+        <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-300" />
-            <h2 className="font-serif text-lg font-bold text-amber-200">
+            <h2 className="font-serif text-base sm:text-lg font-bold text-amber-200">
               {mode === 'login' && 'Entrar na Festa'}
               {mode === 'register' && 'Criar Conta de Convidado'}
               {mode === 'reset' && 'Recuperar Senha'}
@@ -110,7 +110,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
           </button>
         </div>
 
-        <div className="p-6 space-y-4">
+        <div className="p-5 sm:p-6 space-y-4">
           {error && (
             <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-500/20 border border-red-400/40 text-red-100 text-sm">
               <AlertCircle className="w-5 h-5 shrink-0 text-red-300 mt-0.5" />
@@ -133,7 +133,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
                 disabled={busy}
                 className="w-full py-3.5 px-4 rounded-full bg-white text-slate-900 font-semibold flex items-center justify-center gap-3 shadow-lg hover:bg-amber-50 active:scale-[0.99] transition disabled:opacity-60"
               >
-                <svg className="w-5 h-5" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                   <path
                     fill="#4285F4"
                     d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"

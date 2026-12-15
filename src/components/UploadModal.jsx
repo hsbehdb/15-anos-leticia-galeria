@@ -193,10 +193,10 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
       <div className="relative w-full max-w-lg bg-gradient-to-b from-[#250f45] to-[#150729] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/25 shadow-2xl overflow-hidden max-h-[94vh] overflow-y-auto">
-        <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-white/10">
+        <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-300" />
-            <h2 className="font-serif text-lg font-bold text-amber-200">
+            <h2 className="font-serif text-base sm:text-lg font-bold text-amber-200">
               Compartilhar Lembrança
             </h2>
           </div>
@@ -209,7 +209,7 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
           </button>
         </div>
 
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-5">
           <input
             ref={cameraInputRef}
             type="file"
@@ -312,26 +312,27 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="relative rounded-2xl overflow-hidden bg-black aspect-square max-h-72 mx-auto border border-white/15 flex items-center justify-center">
+              {/* Prévia ajustada exatamente às proporções da imagem/vídeo sem borda preta */}
+              <div className="relative rounded-2xl overflow-hidden w-fit max-w-full max-h-72 mx-auto border-2 border-amber-300/30 shadow-lg flex items-center justify-center">
                 {mediaType === 'photo' ? (
                   <img
                     src={previewUrl}
                     alt="Prévia"
-                    className="w-full h-full object-contain"
+                    className="block w-auto h-auto max-w-full max-h-72 object-contain"
                   />
                 ) : (
                   <video
                     src={previewUrl}
                     controls
                     playsInline
-                    className="w-full h-full object-contain"
+                    className="block w-auto h-auto max-w-full max-h-72 object-contain"
                   />
                 )}
                 {!uploading && (
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-black/75 text-white text-xs font-medium flex items-center gap-1.5 hover:bg-black"
+                    className="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-full bg-purple-950/85 text-white text-xs font-medium flex items-center gap-1.5 hover:bg-purple-900 border border-white/15"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     Trocar

@@ -30,7 +30,7 @@ import { AuthModal } from './components/AuthModal';
 import { UploadModal } from './components/UploadModal';
 import { TelaoMode } from './components/TelaoMode';
 import { AdminPanel } from './components/AdminPanel';
-import { getThumbnailUrl } from './utils/mediaUtils';
+import { getThumbnailUrl, normalizeInstagramHandle } from './utils/mediaUtils';
 
 function MainPlatform() {
   const {
@@ -151,9 +151,6 @@ function MainPlatform() {
               </span>
             </p>
           </div>
-          <p className="text-xs text-purple-200 leading-relaxed">
-            Siga o passo a passo do arquivo <strong>README.md</strong> (100% gratuito e sem precisar de cartão de crédito).
-          </p>
         </div>
       </div>
     );
@@ -202,7 +199,7 @@ function MainPlatform() {
   };
 
   const handleShareInstagram = async (pub) => {
-    const igHandle = eventSettings?.instagramProfile || 'leticia15anos';
+    const igHandle = normalizeInstagramHandle(eventSettings?.instagramProfile);
     const shareText = `${pub.caption ? pub.caption + ' — ' : ''}Registro por ${pub.userName} nos 15 Anos da Letícia! ✨ #15AnosDaLeticia @${igHandle}`;
 
     try {
@@ -232,8 +229,8 @@ function MainPlatform() {
       a.target = '_blank';
       a.click();
 
-      notify('Mídia baixada e legenda copiada! Abrindo o Instagram...');
-      window.open(`https://instagram.com/${igHandle}`, '_blank');
+      notify(`Mídia baixada e legenda copiada! Abrindo @${igHandle}...`);
+      window.open(`https://www.instagram.com/${igHandle}/`, '_blank');
     } catch {
       notify('Legenda copiada! Baixe a foto e publique no Instagram.');
     }
@@ -287,21 +284,21 @@ function MainPlatform() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-white text-slate-900">
-      {/* CABEÇALHO MOBILE (< 1024px) */}
+    <div className="min-h-screen flex flex-col lg:flex-row bg-white text-slate-900 overflow-x-hidden">
+      {/* CABEÇALHO MOBILE COMPACTO E RESPONSIVO (< 1024px) */}
       <header className="lg:hidden relative text-white overflow-hidden shadow-xl">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
 
-        <div className="relative z-10 px-4 pt-5 pb-5 space-y-4">
+        <div className="relative z-10 px-4 pt-4 pb-4 space-y-3">
           {!loading && !user ? (
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <button
                   onClick={() => {
                     setAuthModalMode('login');
                     setAuthModalOpen(true);
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-full bg-[#d8dde8] text-slate-900 font-bold text-sm shadow"
+                  className="flex-1 py-2.5 px-3 rounded-full bg-[#d8dde8] text-slate-900 font-bold text-xs sm:text-sm shadow active:scale-[0.98] transition"
                 >
                   Entrar
                 </button>
@@ -310,17 +307,17 @@ function MainPlatform() {
                     setAuthModalMode('register');
                     setAuthModalOpen(true);
                   }}
-                  className="flex-1 py-2.5 px-4 rounded-full bg-amber-400 text-purple-950 font-bold text-sm shadow"
+                  className="flex-1 py-2.5 px-3 rounded-full bg-amber-400 text-purple-950 font-bold text-xs sm:text-sm shadow active:scale-[0.98] transition"
                 >
                   Criar Conta
                 </button>
               </div>
               <button
                 onClick={loginWithGoogle}
-                className="w-full py-2.5 px-4 rounded-full bg-white/95 text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow"
+                className="w-full py-2 px-4 rounded-full bg-white/95 text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow active:scale-[0.99] transition"
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                Entrar rapidamente com Google
+                <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Entrar rapidamente com Google</span>
               </button>
             </div>
           ) : (
@@ -329,13 +326,13 @@ function MainPlatform() {
                 <div className="flex items-center gap-2">
                   <div
                     onClick={() => !isAdmin && setShowAdminCodeModal(true)}
-                    className="flex-1 py-2 px-4 rounded-full bg-[#d8dde8]/95 text-slate-900 font-semibold text-sm truncate text-center shadow"
+                    className="flex-1 py-2 px-4 rounded-full bg-[#d8dde8]/95 text-slate-900 font-semibold text-xs sm:text-sm truncate text-center shadow"
                   >
                     nome: {displayName}
                   </div>
                   <button
                     onClick={logout}
-                    className="p-2.5 rounded-full bg-white/15 text-white"
+                    className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white shrink-0"
                     title="Sair"
                   >
                     <LogOut className="w-4 h-4" />
@@ -345,7 +342,7 @@ function MainPlatform() {
                 {isAdmin && (
                   <button
                     onClick={() => setViewMode('admin')}
-                    className="w-full py-2 px-4 rounded-full bg-[#d8dde8] text-slate-900 font-bold text-sm shadow flex items-center justify-center gap-1.5"
+                    className="w-full py-2 px-4 rounded-full bg-[#d8dde8] text-slate-900 font-bold text-xs sm:text-sm shadow flex items-center justify-center gap-1.5"
                   >
                     <Shield className="w-4 h-4 text-purple-800" />
                     painel adm
@@ -355,17 +352,17 @@ function MainPlatform() {
             )
           )}
 
-          <div className="pt-1">
+          <div className="pt-0.5">
             <EventTitleLogo />
-            <p className="text-center text-xs text-purple-100/95 italic leading-relaxed mt-2.5 px-2">
+            <p className="text-center text-[11px] sm:text-xs text-purple-100/95 italic leading-relaxed mt-2 px-1">
               “Prepare-se para entrar em um mundo de magia! Compartilhe os momentos especiais desta noite e faça parte das lembranças inesquecíveis dos 15 anos da Letícia.”
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-3 pt-1">
+          <div className="flex items-center justify-center gap-3 pt-0.5">
             <button
               onClick={() => setMediaFilter(mediaFilter === 'photo' ? 'all' : 'photo')}
-              className={`flex-1 max-w-[140px] py-2 rounded-full font-semibold text-sm transition shadow ${
+              className={`flex-1 max-w-[140px] py-2 rounded-full font-semibold text-xs sm:text-sm transition shadow ${
                 mediaFilter === 'photo'
                   ? 'bg-amber-400 text-purple-950 font-bold ring-2 ring-white'
                   : 'bg-[#b35ce6] text-slate-950 hover:bg-[#c06ff0]'
@@ -375,7 +372,7 @@ function MainPlatform() {
             </button>
             <button
               onClick={() => setMediaFilter(mediaFilter === 'video' ? 'all' : 'video')}
-              className={`flex-1 max-w-[140px] py-2 rounded-full font-semibold text-sm transition shadow ${
+              className={`flex-1 max-w-[140px] py-2 rounded-full font-semibold text-xs sm:text-sm transition shadow ${
                 mediaFilter === 'video'
                   ? 'bg-amber-400 text-purple-950 font-bold ring-2 ring-white'
                   : 'bg-[#b35ce6] text-slate-950 hover:bg-[#c06ff0]'
@@ -385,10 +382,10 @@ function MainPlatform() {
             </button>
           </div>
 
-          <div className="pt-1">
+          <div>
             <button
               onClick={() => setShowMobileSteps(!showMobileSteps)}
-              className="w-full py-1.5 px-3 rounded-full bg-white/10 text-amber-200 text-xs font-medium flex items-center justify-center gap-1.5"
+              className="w-full py-1.5 px-3 rounded-full bg-white/10 text-amber-200 text-[11px] font-medium flex items-center justify-center gap-1.5"
             >
               <span>Como participar (4 passos)</span>
               {showMobileSteps ? (
@@ -519,7 +516,7 @@ function MainPlatform() {
         <div className="relative z-10 my-auto py-6 space-y-4 text-center">
           <EventTitleLogo />
           <p className="font-serif italic text-sm text-purple-50/95 leading-relaxed drop-shadow px-1">
-            Prepare-se para entrar em um mundo de magia! Venha viver comigo essa noite especial, onde sonhos se encontram, luzes brham e momentos transformam em lembranças inesquecíveis. Sua presença tornará esse conto de fadas ainda mais especial!
+            Prepare-se para entrar em um mundo de magia! Venha viver comigo essa noite especial, onde sonhos se encontram, luzes brilham e momentos transformam em lembranças inesquecíveis. Sua presença tornará esse conto de fadas ainda mais especial!
           </p>
 
           <div className="bg-black/25 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-left text-[11px] text-purple-100/90 space-y-1">
@@ -547,12 +544,12 @@ function MainPlatform() {
         </div>
       </aside>
 
-      {/* GALERIA COLETIVA EM TEMPO REAL */}
-      <main className="flex-1 bg-white min-h-screen flex flex-col">
-        <div className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 sm:px-8 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs sm:text-sm font-semibold text-slate-700">
+      {/* GALERIA COLETIVA EM TEMPO REAL — REDIMENSIONAMENTO NATURAL SEM BORDAS PRETAS */}
+      <main className="flex-1 bg-white min-h-screen flex flex-col min-w-0">
+        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100 px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold text-slate-700 truncate">
               {mediaFilter === 'all' && `Galeria ao Vivo (${galleryItems.length})`}
               {mediaFilter === 'photo' && `Fotos da Festa (${galleryItems.length})`}
               {mediaFilter === 'video' && `Vídeos da Festa (${galleryItems.length})`}
@@ -560,7 +557,7 @@ function MainPlatform() {
             {mediaFilter !== 'all' && (
               <button
                 onClick={() => setMediaFilter('all')}
-                className="text-xs text-purple-700 font-bold hover:underline ml-1"
+                className="text-xs text-purple-700 font-bold hover:underline ml-1 shrink-0"
               >
                 Ver tudo
               </button>
@@ -569,16 +566,16 @@ function MainPlatform() {
 
           <button
             onClick={() => setViewMode('telao')}
-            className="px-4 py-2 rounded-full bg-purple-950 hover:bg-purple-900 text-amber-300 text-xs font-bold flex items-center gap-1.5 shadow-sm transition"
+            className="px-3.5 sm:px-4 py-2 rounded-full bg-purple-950 hover:bg-purple-900 text-amber-300 text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition"
           >
             <Tv className="w-3.5 h-3.5" />
             Modo Telão
           </button>
         </div>
 
-        <div className="flex-1 p-4 sm:p-8 pb-28 lg:pb-10">
+        <div className="flex-1 p-3.5 sm:p-8 pb-28 lg:pb-10">
           {galleryItems.length === 0 ? (
-            <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
+            <div className="max-w-md mx-auto text-center py-14 px-4 space-y-4">
               <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
                 <Sparkles className="w-8 h-8" />
               </div>
@@ -596,14 +593,18 @@ function MainPlatform() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-7 max-w-5xl mx-auto">
+            /* Masonry responsivo: cada foto/vídeo mantém sua proporção original exata sem bordas pretas */
+            <div className="columns-2 sm:columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-6 space-y-3.5 sm:space-y-6 max-w-6xl mx-auto">
               {galleryItems.map((item) => {
                 const isOwner = user && item.userId === user.uid;
                 return (
-                  <article key={item.id} className="flex flex-col gap-2.5 animate-fade-in">
+                  <article
+                    key={item.id}
+                    className="break-inside-avoid flex flex-col gap-2 animate-fade-in"
+                  >
                     <div
                       onClick={() => setLightboxItem(item)}
-                      className="relative aspect-square rounded-[24px] sm:rounded-[28px] bg-black overflow-hidden shadow-md cursor-pointer group"
+                      className="relative rounded-[20px] sm:rounded-[26px] overflow-hidden shadow-md border border-purple-100/80 cursor-pointer group"
                     >
                       {item.mediaType === 'video' ? (
                         <>
@@ -612,10 +613,10 @@ function MainPlatform() {
                             muted
                             playsInline
                             preload="metadata"
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            className="w-full h-auto block group-hover:scale-[1.03] transition duration-500"
                           />
-                          <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
-                            <div className="w-12 h-12 rounded-full bg-white/90 text-purple-950 flex items-center justify-center shadow-lg">
+                          <div className="absolute inset-0 bg-purple-950/15 flex items-center justify-center pointer-events-none">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 text-purple-950 flex items-center justify-center shadow-lg">
                               <Play className="w-5 h-5 fill-current ml-0.5" />
                             </div>
                           </div>
@@ -625,7 +626,7 @@ function MainPlatform() {
                           src={getThumbnailUrl(item.mediaUrl, 'photo')}
                           alt={item.caption || item.userName}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                          className="w-full h-auto block group-hover:scale-[1.03] transition duration-500"
                         />
                       )}
 
@@ -637,7 +638,7 @@ function MainPlatform() {
                             handleDeletePublication(item);
                           }}
                           title="Excluir minha foto"
-                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-neutral-700/85 hover:bg-red-600 text-white flex items-center justify-center shadow transition"
+                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-neutral-800/80 hover:bg-red-600 text-white flex items-center justify-center shadow transition"
                         >
                           <X className="w-4 h-4" />
                         </button>
@@ -645,24 +646,24 @@ function MainPlatform() {
                     </div>
 
                     {isAdmin ? (
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           onClick={() => handleShareInstagram(item)}
-                          className="py-2 px-3 rounded-full bg-[#d8dde8] hover:bg-slate-300 text-slate-900 font-medium text-xs sm:text-sm text-center transition"
+                          className="py-2 px-2.5 sm:px-3 rounded-full bg-[#d8dde8] hover:bg-slate-300 text-slate-900 font-medium text-xs sm:text-sm text-center transition"
                         >
                           postar
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeletePublication(item)}
-                          className="py-2 px-3 rounded-full bg-[#f03e3e] hover:bg-red-600 text-slate-950 font-medium text-xs sm:text-sm text-center transition"
+                          className="py-2 px-2.5 sm:px-3 rounded-full bg-[#f03e3e] hover:bg-red-600 text-slate-950 font-medium text-xs sm:text-sm text-center transition"
                         >
                           excluir
                         </button>
                       </div>
                     ) : (
-                      <div className="py-2 px-4 rounded-full bg-[#d8dde8] text-slate-900 text-center text-xs sm:text-sm font-medium leading-tight truncate">
+                      <div className="py-1.5 sm:py-2 px-3 sm:px-4 rounded-full bg-[#d8dde8] text-slate-900 text-center text-xs sm:text-sm font-medium leading-tight truncate">
                         {item.userName || 'Convidado'}
                       </div>
                     )}
@@ -675,10 +676,10 @@ function MainPlatform() {
       </main>
 
       {/* BARRA INFERIOR MOBILE (< 1024px) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1c0b36]/95 backdrop-blur-md border-t border-amber-300/20 px-4 pt-2 safe-pb flex items-center justify-around text-white">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1c0b36]/95 backdrop-blur-md border-t border-amber-300/20 px-3 pt-2 safe-pb flex items-center justify-around text-white">
         <button
           onClick={() => setMediaFilter('all')}
-          className={`flex flex-col items-center gap-0.5 text-[11px] font-medium ${
+          className={`flex flex-col items-center gap-0.5 text-[11px] font-medium min-w-[56px] ${
             mediaFilter === 'all' ? 'text-amber-300' : 'text-purple-200'
           }`}
         >
@@ -688,68 +689,81 @@ function MainPlatform() {
 
         <button
           onClick={handleOpenUpload}
-          className="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 text-purple-950 flex items-center justify-center shadow-xl border-4 border-[#1c0b36] active:scale-95 transition"
+          className="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 text-purple-950 flex items-center justify-center shadow-xl border-4 border-[#1c0b36] active:scale-95 transition shrink-0"
           aria-label="Publicar foto ou vídeo"
         >
           <Plus className="w-7 h-7 stroke-[2.75]" />
         </button>
 
-        <button
-          onClick={() => setViewMode('telao')}
-          className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-purple-200 hover:text-amber-300"
-        >
-          <Tv className="w-5 h-5" />
-          <span>Telão</span>
-        </button>
+        {isAdmin ? (
+          <button
+            onClick={() => setViewMode('admin')}
+            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-amber-300 min-w-[56px]"
+          >
+            <Shield className="w-5 h-5" />
+            <span>Painel ADM</span>
+          </button>
+        ) : (
+          <button
+            onClick={() => setViewMode('telao')}
+            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-purple-200 hover:text-amber-300 min-w-[56px]"
+          >
+            <Tv className="w-5 h-5" />
+            <span>Telão</span>
+          </button>
+        )}
       </nav>
 
       {toastMsg && (
-        <div className="fixed top-5 right-5 z-50 bg-purple-950 text-amber-200 border border-amber-400/40 px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-semibold animate-fade-in">
+        <div className="fixed top-4 right-4 left-4 sm:left-auto sm:right-5 z-50 bg-purple-950 text-amber-200 border border-amber-400/40 px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-semibold text-center animate-fade-in">
           ✦ {toastMsg}
         </div>
       )}
 
+      {/* Lightbox ampliado proporcional sem borda preta */}
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#140826]/92 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-fade-in"
         >
           <button
             onClick={() => setLightboxItem(null)}
-            className="absolute top-5 right-5 p-3 rounded-full bg-white/15 hover:bg-white/25 text-white"
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white"
           >
             <X className="w-6 h-6" />
           </button>
 
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-w-4xl w-full max-h-[80vh] flex flex-col items-center gap-4"
+            className="max-w-4xl w-full flex flex-col items-center gap-4"
           >
-            {lightboxItem.mediaType === 'video' ? (
-              <video
-                src={lightboxItem.mediaUrl}
-                controls
-                autoPlay
-                playsInline
-                className="max-h-[70vh] rounded-2xl bg-black"
-              />
-            ) : (
-              <img
-                src={lightboxItem.mediaUrl}
-                alt={lightboxItem.userName}
-                className="max-h-[70vh] rounded-2xl object-contain"
-              />
-            )}
+            <div className="inline-flex items-center justify-center rounded-2xl overflow-hidden border-2 border-amber-300/35 shadow-2xl max-w-[92vw] max-h-[72vh]">
+              {lightboxItem.mediaType === 'video' ? (
+                <video
+                  src={lightboxItem.mediaUrl}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="block w-auto h-auto max-w-[92vw] max-h-[72vh] object-contain"
+                />
+              ) : (
+                <img
+                  src={lightboxItem.mediaUrl}
+                  alt={lightboxItem.userName}
+                  className="block w-auto h-auto max-w-[92vw] max-h-[72vh] object-contain"
+                />
+              )}
+            </div>
 
-            <div className="text-center text-white space-y-1">
-              <p className="font-serif text-lg font-bold text-amber-300">
+            <div className="text-center text-white space-y-1 max-w-lg px-2">
+              <p className="font-serif text-base sm:text-lg font-bold text-amber-300">
                 {lightboxItem.userName}
               </p>
               {lightboxItem.caption && (
-                <p className="text-sm text-purple-100">{lightboxItem.caption}</p>
+                <p className="text-xs sm:text-sm text-purple-100">{lightboxItem.caption}</p>
               )}
               {isAdmin && (
-                <div className="flex justify-center gap-3 pt-2">
+                <div className="flex flex-wrap justify-center gap-2.5 pt-2">
                   <button
                     onClick={() => handleShareInstagram(lightboxItem)}
                     className="px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center gap-1.5"

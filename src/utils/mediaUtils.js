@@ -1,8 +1,7 @@
 /**
- * Comprime imagens no navegador antes do envio para economizar cota gratuita
- * e garantir carregamento instantâneo no telão.
+ * Comprime imagens no navegador antes do envio mantendo a proporção original.
  */
-export async function compressImage(file, maxWidth = 1920, quality = 0.84) {
+export async function compressImage(file, maxWidth = 1920, quality = 0.85) {
   if (!file.type.startsWith('image/') || file.type === 'image/gif') {
     return file;
   }
@@ -62,20 +61,29 @@ export async function compressImage(file, maxWidth = 1920, quality = 0.84) {
 }
 
 /**
- * Gera miniatura otimizada via Cloudinary para a grade mobile,
- * mantendo o arquivo original intacto para o Telão, Instagram e ZIP.
+ * Redimensiona proporcionalmente via Cloudinary (c_limit preserva 100% da proporção original sem cortes nem bordas).
  */
 export function getThumbnailUrl(url, mediaType = 'photo') {
   if (!url || !url.includes('res.cloudinary.com')) return url;
   if (mediaType === 'photo') {
-    return url.replace('/upload/', '/upload/c_limit,w_720,q_auto,f_auto/');
+    return url.replace('/upload/', '/upload/c_limit,w_900,q_auto,f_auto/');
   }
   return url;
 }
 
 /**
- * Valida duração e tamanho do vídeo antes do envio.
+ * Limpa o @ ou URL do Instagram para gerar o link oficial correto.
  */
+export function normalizeInstagramHandle(raw = '') {
+  const cleaned = String(raw || '')
+    .trim()
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//i, '')
+    .replace(/^@+/, '')
+    .replace(/\/.*$/, '')
+    .trim();
+  return cleaned || 'leticia15anos';
+}
+
 export function validateVideoFile(file, maxSizeMB = 50, maxDurationSec = 45) {
   return new Promise((resolve, reject) => {
     const maxBytes = maxSizeMB * 1024 * 1024;

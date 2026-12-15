@@ -114,15 +114,15 @@ export function EventTitleLogo({ compact = false }) {
   return (
     <div className="text-center select-none">
       <p
-        className={`font-serif tracking-[0.22em] text-amber-100/95 uppercase drop-shadow ${
-          compact ? 'text-[10px]' : 'text-xs sm:text-sm'
+        className={`font-serif tracking-[0.2em] text-amber-100/95 uppercase drop-shadow ${
+          compact ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-sm'
         }`}
       >
         ✦ MEUS 15 ANOS ✦
       </p>
       <h1
         className={`font-serif font-black tracking-wide gold-foil-text leading-none mt-1 ${
-          compact ? 'text-3xl' : 'text-4xl sm:text-5xl'
+          compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'
         }`}
       >
         LETÍCIA
