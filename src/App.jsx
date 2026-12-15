@@ -30,7 +30,7 @@ import { AuthModal } from './components/AuthModal';
 import { UploadModal } from './components/UploadModal';
 import { TelaoMode } from './components/TelaoMode';
 import { AdminPanel } from './components/AdminPanel';
-import { getThumbnailUrl, normalizeInstagramHandle } from './utils/mediaUtils';
+import { getThumbnailUrl, getDisplayImageUrl, normalizeInstagramHandle } from './utils/mediaUtils';
 
 function MainPlatform() {
   const {
@@ -208,7 +208,9 @@ function MainPlatform() {
       }
 
       if (navigator.share && navigator.canShare) {
-        const response = await fetch(pub.mediaUrl);
+        const shareSourceUrl =
+          pub.mediaType === 'photo' ? getDisplayImageUrl(pub.mediaUrl) : pub.mediaUrl;
+        const response = await fetch(shareSourceUrl);
         const blob = await response.blob();
         const ext = pub.mediaType === 'video' ? 'mp4' : 'jpg';
         const file = new File([blob], `leticia-15-anos.${ext}`, { type: blob.type });
@@ -224,7 +226,7 @@ function MainPlatform() {
       }
 
       const a = document.createElement('a');
-      a.href = pub.mediaUrl;
+      a.href = pub.mediaType === 'photo' ? getDisplayImageUrl(pub.mediaUrl) : pub.mediaUrl;
       a.download = `leticia-15-${pub.userName || 'lembranca'}`;
       a.target = '_blank';
       a.click();
@@ -544,7 +546,7 @@ function MainPlatform() {
         </div>
       </aside>
 
-      {/* GALERIA COLETIVA EM TEMPO REAL — REDIMENSIONAMENTO NATURAL SEM BORDAS PRETAS */}
+      {/* GALERIA COLETIVA EM TEMPO REAL */}
       <main className="flex-1 bg-white min-h-screen flex flex-col min-w-0">
         <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100 px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -593,7 +595,6 @@ function MainPlatform() {
               </button>
             </div>
           ) : (
-            /* Masonry responsivo: cada foto/vídeo mantém sua proporção original exata sem bordas pretas */
             <div className="columns-2 sm:columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-6 space-y-3.5 sm:space-y-6 max-w-6xl mx-auto">
               {galleryItems.map((item) => {
                 const isOwner = user && item.userId === user.uid;
@@ -720,7 +721,7 @@ function MainPlatform() {
         </div>
       )}
 
-      {/* Lightbox ampliado proporcional sem borda preta */}
+      {/* Lightbox ampliado compatível com iPhone (HEIC -> WebP/JPG) e sem borda preta */}
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
@@ -737,23 +738,21 @@ function MainPlatform() {
             onClick={(e) => e.stopPropagation()}
             className="max-w-4xl w-full flex flex-col items-center gap-4"
           >
-            <div className="inline-flex items-center justify-center rounded-2xl overflow-hidden border-2 border-amber-300/35 shadow-2xl max-w-[92vw] max-h-[72vh]">
-              {lightboxItem.mediaType === 'video' ? (
-                <video
-                  src={lightboxItem.mediaUrl}
-                  controls
-                  autoPlay
-                  playsInline
-                  className="block w-auto h-auto max-w-[92vw] max-h-[72vh] object-contain"
-                />
-              ) : (
-                <img
-                  src={lightboxItem.mediaUrl}
-                  alt={lightboxItem.userName}
-                  className="block w-auto h-auto max-w-[92vw] max-h-[72vh] object-contain"
-                />
-              )}
-            </div>
+            {lightboxItem.mediaType === 'video' ? (
+              <video
+                src={lightboxItem.mediaUrl}
+                controls
+                autoPlay
+                playsInline
+                className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/35 shadow-2xl"
+              />
+            ) : (
+              <img
+                src={getDisplayImageUrl(lightboxItem.mediaUrl)}
+                alt={lightboxItem.userName}
+                className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/35 shadow-2xl"
+              />
+            )}
 
             <div className="text-center text-white space-y-1 max-w-lg px-2">
               <p className="font-serif text-base sm:text-lg font-bold text-amber-300">

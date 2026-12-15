@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, Maximize2, Minimize2, Sparkles, Pause, QrCode } from 'lucide-react';
 import QRCode from 'qrcode';
 import { EnchantedBackground, EventTitleLogo } from './EnchantedArtwork';
+import { getDisplayImageUrl } from '../utils/mediaUtils';
 
 export function TelaoMode({ publications, eventSettings, onExit }) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -85,7 +86,7 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2 opacity-75 hover:opacity-100 transition">
+        <div className="flex items-center gap-2 opacity-80 hover:opacity-100 transition">
           <button
             onClick={toggleFullscreen}
             className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
@@ -133,7 +134,7 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
                     />
                   ) : (
                     <img
-                      src={item.mediaUrl}
+                      src={getDisplayImageUrl(item.mediaUrl)}
                       alt={item.userName}
                       className="w-full h-full object-cover"
                     />
@@ -154,28 +155,25 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
               key={currentItem.id}
               className="w-full h-full flex flex-col items-center justify-center animate-fade-in"
             >
-              {/* Container ajustado exatamente às dimensões da foto ou vídeo — zero borda preta */}
-              <div className="relative inline-flex items-center justify-center rounded-[24px] sm:rounded-[32px] overflow-hidden border-2 border-amber-300/45 shadow-[0_0_60px_rgba(250,204,21,0.22)] max-w-[92vw] max-h-[68vh] sm:max-h-[73vh]">
-                {currentItem.mediaType === 'video' ? (
-                  <video
-                    ref={videoRef}
-                    src={currentItem.mediaUrl}
-                    autoPlay
-                    muted
-                    playsInline
-                    onEnded={() =>
-                      setCurrentIndex((prev) => (prev + 1) % visibleItems.length)
-                    }
-                    className="block w-auto h-auto max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] object-contain"
-                  />
-                ) : (
-                  <img
-                    src={currentItem.mediaUrl}
-                    alt={currentItem.userName}
-                    className="block w-auto h-auto max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] object-contain"
-                  />
-                )}
-              </div>
+              {currentItem.mediaType === 'video' ? (
+                <video
+                  ref={videoRef}
+                  src={currentItem.mediaUrl}
+                  autoPlay
+                  muted
+                  playsInline
+                  onEnded={() =>
+                    setCurrentIndex((prev) => (prev + 1) % visibleItems.length)
+                  }
+                  className="block max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] w-auto h-auto object-contain rounded-[24px] sm:rounded-[32px] border-2 border-amber-300/45 shadow-[0_0_60px_rgba(250,204,21,0.22)]"
+                />
+              ) : (
+                <img
+                  src={getDisplayImageUrl(currentItem.mediaUrl)}
+                  alt={currentItem.userName}
+                  className="block max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] w-auto h-auto object-contain rounded-[24px] sm:rounded-[32px] border-2 border-amber-300/45 shadow-[0_0_60px_rgba(250,204,21,0.22)]"
+                />
+              )}
 
               <div className="mt-3 sm:mt-4 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-black/55 backdrop-blur-md border border-amber-300/30 text-center max-w-[92vw] sm:max-w-2xl">
                 <p className="text-amber-300 font-serif font-bold text-sm sm:text-xl truncate">

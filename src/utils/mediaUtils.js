@@ -61,7 +61,8 @@ export async function compressImage(file, maxWidth = 1920, quality = 0.85) {
 }
 
 /**
- * Redimensiona proporcionalmente via Cloudinary (c_limit preserva 100% da proporção original sem cortes nem bordas).
+ * Redimensiona proporcionalmente via Cloudinary para a grade mobile
+ * (c_limit preserva 100% da proporção original sem cortes nem bordas, e f_auto converte HEIC de iPhone para WebP/JPG).
  */
 export function getThumbnailUrl(url, mediaType = 'photo') {
   if (!url || !url.includes('res.cloudinary.com')) return url;
@@ -69,6 +70,16 @@ export function getThumbnailUrl(url, mediaType = 'photo') {
     return url.replace('/upload/', '/upload/c_limit,w_900,q_auto,f_auto/');
   }
   return url;
+}
+
+/**
+ * URL em alta definição (Full HD) para Telão e Lightbox:
+ * mantém a proporção original sem cortes e converte formatos como .heic (iPhone)
+ * para formato compatível com qualquer navegador ou TV.
+ */
+export function getDisplayImageUrl(url) {
+  if (!url || !url.includes('res.cloudinary.com')) return url;
+  return url.replace('/upload/', '/upload/c_limit,w_1920,q_auto,f_auto/');
 }
 
 /**

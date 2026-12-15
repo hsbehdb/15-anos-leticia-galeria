@@ -312,20 +312,19 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Prévia ajustada exatamente às proporções da imagem/vídeo sem borda preta */}
-              <div className="relative rounded-2xl overflow-hidden w-fit max-w-full max-h-72 mx-auto border-2 border-amber-300/30 shadow-lg flex items-center justify-center">
+              <div className="relative flex justify-center">
                 {mediaType === 'photo' ? (
                   <img
                     src={previewUrl}
                     alt="Prévia"
-                    className="block w-auto h-auto max-w-full max-h-72 object-contain"
+                    className="block max-w-full max-h-72 w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/30 shadow-lg"
                   />
                 ) : (
                   <video
                     src={previewUrl}
                     controls
                     playsInline
-                    className="block w-auto h-auto max-w-full max-h-72 object-contain"
+                    className="block max-w-full max-h-72 w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/30 shadow-lg"
                   />
                 )}
                 {!uploading && (
