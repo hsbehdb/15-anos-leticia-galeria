@@ -14,6 +14,7 @@ import {
   KeyRound,
   AlertTriangle,
   CheckCircle2,
+  Pencil,
 } from 'lucide-react';
 import {
   collection,
@@ -28,6 +29,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { EnchantedBackground, EventTitleLogo } from './components/EnchantedArtwork';
 import { AuthModal } from './components/AuthModal';
 import { UploadModal } from './components/UploadModal';
+import { UsernameModal } from './components/UsernameModal';
 import { TelaoMode } from './components/TelaoMode';
 import { AdminPanel } from './components/AdminPanel';
 import { getThumbnailUrl, getDisplayImageUrl, normalizeInstagramHandle } from './utils/mediaUtils';
@@ -37,6 +39,8 @@ function MainPlatform() {
     user,
     loading,
     isAdmin,
+    hasChosenName,
+    needsUsername,
     displayName,
     loginWithEmail,
     loginWithGoogle,
@@ -69,6 +73,7 @@ function MainPlatform() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState('login');
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [editUsernameOpen, setEditUsernameOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
   const [showMobileSteps, setShowMobileSteps] = useState(false);
   const [showAdminCodeModal, setShowAdminCodeModal] = useState(false);
@@ -180,6 +185,10 @@ function MainPlatform() {
     if (!user) {
       setAuthModalMode('login');
       setAuthModalOpen(true);
+      return;
+    }
+    if (!hasChosenName) {
+      setEditUsernameOpen(true);
       return;
     }
     setUploadModalOpen(true);
@@ -326,12 +335,15 @@ function MainPlatform() {
             user && (
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <div
-                    onClick={() => !isAdmin && setShowAdminCodeModal(true)}
-                    className="flex-1 py-2 px-4 rounded-full bg-[#d8dde8]/95 text-slate-900 font-semibold text-xs sm:text-sm truncate text-center shadow"
+                  <button
+                    type="button"
+                    onClick={() => setEditUsernameOpen(true)}
+                    title="Toque para escolher ou alterar seu nome de usuário"
+                    className="flex-1 py-2 px-4 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 font-semibold text-xs sm:text-sm truncate flex items-center justify-center gap-1.5 shadow transition"
                   >
-                    nome: {displayName}
-                  </div>
+                    <span className="truncate">nome: {displayName}</span>
+                    <Pencil className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                  </button>
                   <button
                     onClick={logout}
                     className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white shrink-0"
@@ -398,7 +410,7 @@ function MainPlatform() {
             </button>
             {showMobileSteps && (
               <div className="mt-2 p-3 rounded-2xl bg-black/35 border border-white/15 text-xs text-purple-100 space-y-1">
-                <p>1. Faça seu login.</p>
+                <p>1. Entre e escolha seu nome de usuário.</p>
                 <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
                 <p>3. Publique sua lembrança no botão + abaixo.</p>
                 <p>4. Veja sua foto aparecer na galeria coletiva e no telão!</p>
@@ -464,13 +476,15 @@ function MainPlatform() {
           ) : (
             <div className="space-y-2.5">
               <div className="relative flex items-center">
-                <div
-                  onClick={() => !isAdmin && setShowAdminCodeModal(true)}
-                  title={!isAdmin ? 'Clique para inserir código de organizador' : 'Administrador'}
-                  className="w-full py-2.5 px-5 rounded-full bg-[#d8dde8]/95 text-slate-900 text-center font-medium text-base shadow truncate cursor-pointer"
+                <button
+                  type="button"
+                  onClick={() => setEditUsernameOpen(true)}
+                  title="Clique para escolher ou alterar seu nome de usuário"
+                  className="w-full py-2.5 pl-5 pr-16 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 text-center font-medium text-base shadow truncate cursor-pointer flex items-center justify-center gap-1.5 transition"
                 >
-                  nome: {displayName}
-                </div>
+                  <span className="truncate">nome: {displayName}</span>
+                  <Pencil className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                </button>
                 <button
                   onClick={logout}
                   title="Sair da conta"
@@ -525,7 +539,7 @@ function MainPlatform() {
             <p className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">
               ✦ Como participar:
             </p>
-            <p>1. Faça seu login.</p>
+            <p>1. Entre e escolha seu nome de usuário.</p>
             <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
             <p>3. Publique sua lembrança.</p>
             <p>4. Veja sua foto aparecer na galeria coletiva da festa!</p>
@@ -824,6 +838,14 @@ function MainPlatform() {
         </div>
       )}
 
+      {/* Modal automático ou manual para o convidado escolher seu nome de usuário */}
+      <UsernameModal
+        isOpen={needsUsername || editUsernameOpen}
+        required={needsUsername}
+        onClose={() => setEditUsernameOpen(false)}
+        onOpenAdminCode={() => setShowAdminCodeModal(true)}
+      />
+
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
@@ -836,6 +858,7 @@ function MainPlatform() {
         isOpen={uploadModalOpen}
         onClose={() => setUploadModalOpen(false)}
         eventSettings={eventSettings}
+        onEditUsername={() => setEditUsernameOpen(true)}
       />
     </div>
   );

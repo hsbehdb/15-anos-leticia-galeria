@@ -18,6 +18,10 @@ import {
   updateDoc,
   serverTimestamp,
   onSnapshot,
+  collection,
+  query,
+  where,
+  getDocs,
 } from 'firebase/firestore';
 import {
   auth,
@@ -64,9 +68,12 @@ export function AuthProvider({ children }) {
       try {
         const snap = await getDoc(userRef);
         if (!snap.exists()) {
+          // Não preenche o nome automaticamente pelo e-mail nem pelo Google:
+          // deixa hasChosenName: false para o usuário escolher seu nome de exibição.
           const initialProfile = {
             uid: firebaseUser.uid,
-            nome: firebaseUser.displayName || emailLower.split('@')[0] || 'Convidado(a)',
+            nome: '',
+            hasChosenName: false,
             email: emailLower,
             role: isDefaultAdmin ? 'admin' : 'guest',
             status: 'active',
@@ -93,7 +100,8 @@ export function AuthProvider({ children }) {
           } else {
             setProfile({
               uid: firebaseUser.uid,
-              nome: firebaseUser.displayName || 'Convidado(a)',
+              nome: '',
+              hasChosenName: false,
               email: emailLower,
               role: isDefaultAdmin ? 'admin' : 'guest',
               status: 'active',
@@ -131,6 +139,7 @@ export function AuthProvider({ children }) {
     await setDoc(doc(db, 'users', cred.user.uid), {
       uid: cred.user.uid,
       nome: cleanName,
+      hasChosenName: true,
       email: cleanEmail,
       role: isDefaultAdmin ? 'admin' : 'guest',
       status: 'active',
@@ -152,6 +161,47 @@ export function AuthProvider({ children }) {
     return signOut(auth);
   };
 
+  const saveChosenUsername = async (chosenName) => {
+    if (!user) throw new Error('Faça login primeiro.');
+    const cleanName = (chosenName || '').trim();
+    if (cleanName.length < 2) {
+      throw new Error('Digite um nome de usuário com pelo menos 2 letras.');
+    }
+
+    await setDoc(
+      doc(db, 'users', user.uid),
+      {
+        uid: user.uid,
+        nome: cleanName,
+        hasChosenName: true,
+        email: (user.email || '').toLowerCase().trim(),
+        lgpdAccepted: true,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+
+    try {
+      await updateProfile(user, { displayName: cleanName });
+    } catch {
+      // Silencioso caso updateProfile falhe
+    }
+
+    // Atualiza também o nome nas publicações anteriores deste usuário
+    try {
+      const qMine = query(collection(db, 'publications'), where('userId', '==', user.uid));
+      const snap = await getDocs(qMine);
+      const updates = snap.docs.map((d) =>
+        updateDoc(doc(db, 'publications', d.id), { userName: cleanName })
+      );
+      await Promise.all(updates);
+    } catch {
+      // Silencioso
+    }
+
+    return cleanName;
+  };
+
   const elevateToAdminWithCode = async (code) => {
     if (!user) throw new Error('Faça login primeiro.');
     if ((code || '').trim().toUpperCase() !== MASTER_ADMIN_CODE) {
@@ -163,8 +213,11 @@ export function AuthProvider({ children }) {
 
   const isAdmin = profile?.role === 'admin';
   const isBlocked = profile?.status === 'blocked';
-  const displayName =
-    profile?.nome || user?.displayName || user?.email?.split('@')[0] || 'Convidado';
+  const hasChosenName = Boolean(
+    profile && profile.nome && profile.nome.trim().length >= 2 && profile.hasChosenName !== false
+  );
+  const needsUsername = Boolean(user && !loading && profile !== null && !hasChosenName);
+  const displayName = hasChosenName ? profile.nome.trim() : 'Escolher nome...';
 
   return (
     <AuthContext.Provider
@@ -174,12 +227,15 @@ export function AuthProvider({ children }) {
         loading,
         isAdmin,
         isBlocked,
+        hasChosenName,
+        needsUsername,
         displayName,
         loginWithEmail,
         registerWithEmail,
         loginWithGoogle,
         resetPassword,
         logout,
+        saveChosenUsername,
         elevateToAdminWithCode,
       }}
     >

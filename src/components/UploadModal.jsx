@@ -9,14 +9,15 @@ import {
   AlertCircle,
   UploadCloud,
   RotateCcw,
+  Pencil,
 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db, cloudinaryConfig, isCloudinaryConfigured } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { compressImage, validateVideoFile, getFileFingerprint } from '../utils/mediaUtils';
 
-export function UploadModal({ isOpen, onClose, eventSettings }) {
-  const { user, displayName, isBlocked } = useAuth();
+export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) {
+  const { user, displayName, hasChosenName, isBlocked } = useAuth();
   const cameraInputRef = useRef(null);
   const galleryPhotoInputRef = useRef(null);
   const videoInputRef = useRef(null);
@@ -134,6 +135,10 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
 
   const handlePublish = async () => {
     if (!selectedFile || !user) return;
+    if (!hasChosenName) {
+      if (onEditUsername) onEditUsername();
+      return;
+    }
     if (isBlocked) {
       setError('Sua conta está temporariamente suspensa para novas publicações.');
       return;
@@ -233,6 +238,23 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
             className="hidden"
           />
 
+          {/* Identificação do nome escolhido pelo usuário */}
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-white/10 border border-amber-300/25 text-xs sm:text-sm">
+            <span className="truncate text-purple-100">
+              Postando como: <strong className="text-amber-300">{displayName}</strong>
+            </span>
+            {onEditUsername && !uploading && (
+              <button
+                type="button"
+                onClick={onEditUsername}
+                className="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-amber-200 text-xs font-semibold flex items-center gap-1 shrink-0 transition"
+              >
+                <Pencil className="w-3 h-3" />
+                Alterar
+              </button>
+            )}
+          </div>
+
           {error && (
             <div className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-red-500/20 border border-red-400/40 text-red-100 text-sm">
               <AlertCircle className="w-5 h-5 shrink-0 text-red-300 mt-0.5" />
@@ -272,10 +294,6 @@ export function UploadModal({ isOpen, onClose, eventSettings }) {
             </div>
           ) : !selectedFile ? (
             <div className="space-y-3">
-              <p className="text-sm text-purple-200 text-center">
-                Escolha como deseja registrar este momento mágico de <strong className="text-white">{displayName}</strong>:
-              </p>
-
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}

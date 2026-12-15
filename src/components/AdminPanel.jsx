@@ -172,12 +172,12 @@ export function AdminPanel({
     try {
       await updateDoc(doc(db, 'users', guest.id), { status: nextStatus });
       await logAdminAction(
-        `${nextStatus === 'blocked' ? 'Bloqueou' : 'Desbloqueou'} usuário ${guest.nome}`
+        `${nextStatus === 'blocked' ? 'Bloqueou' : 'Desbloqueou'} usuário ${guest.nome || guest.email}`
       );
       showToast(
         nextStatus === 'blocked'
-          ? `Conta de ${guest.nome} bloqueada.`
-          : `Conta de ${guest.nome} reativada.`
+          ? `Conta bloqueada.`
+          : `Conta reativada.`
       );
     } catch {
       showToast('Erro ao atualizar usuário.');
@@ -185,10 +185,10 @@ export function AdminPanel({
   };
 
   const handleRemoveUser = async (guest) => {
-    if (!window.confirm(`Remover o cadastro de ${guest.nome}?`)) return;
+    if (!window.confirm(`Remover o cadastro de ${guest.nome || guest.email}?`)) return;
     try {
       await deleteDoc(doc(db, 'users', guest.id));
-      await logAdminAction(`Removeu usuário ${guest.nome}`);
+      await logAdminAction(`Removeu usuário ${guest.nome || guest.email}`);
       showToast('Usuário removido.');
     } catch {
       showToast('Erro ao remover usuário.');
@@ -664,7 +664,7 @@ export function AdminPanel({
               <table className="w-full text-left border-collapse text-sm min-w-[620px]">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 text-xs uppercase">
-                    <th className="py-3 px-3">Nome</th>
+                    <th className="py-3 px-3">Nome Escolhido</th>
                     <th className="py-3 px-3">E-mail</th>
                     <th className="py-3 px-3">Perfil</th>
                     <th className="py-3 px-3">Publicações</th>
@@ -675,13 +675,15 @@ export function AdminPanel({
                 <tbody className="divide-y divide-slate-100">
                   {usersList
                     .filter((u) =>
-                      (u.nome || '').toLowerCase().includes(userSearch.toLowerCase())
+                      (u.nome || u.email || '').toLowerCase().includes(userSearch.toLowerCase())
                     )
                     .map((guest) => {
                       const guestPosts = publications.filter((p) => p.userId === guest.id);
                       return (
                         <tr key={guest.id} className="hover:bg-purple-50/40">
-                          <td className="py-3 px-3 font-semibold text-slate-900">{guest.nome}</td>
+                          <td className="py-3 px-3 font-semibold text-slate-900">
+                            {guest.nome || <span className="text-slate-400 italic">Ainda não escolheu</span>}
+                          </td>
                           <td className="py-3 px-3 text-slate-600">{guest.email}</td>
                           <td className="py-3 px-3">
                             <span
