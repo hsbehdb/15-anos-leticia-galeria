@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email in [
+          'gustavogoulartsantos.0310@gmail.com',
+          'fabiolagoulart.odonto@gmail.com'
+        ] ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    function isNotBlocked() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status != 'blocked';
+    }
+
+    // Perfil dos convidados e administradores
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == userId && (
+        request.resource.data.role == 'guest' ||
+        request.auth.token.email in [
+          'gustavogoulartsantos.0310@gmail.com',
+          'fabiolagoulart.odonto@gmail.com'
+        ]
+      );
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == userId &&
+        request.resource.data.role == resource.data.role &&
+        request.resource.data.status == resource.data.status
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Publicações de fotos e vídeos em tempo real
+    match /publications/{pubId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isNotBlocked() &&
+        request.resource.data.userId == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+
+    // Configurações do evento e do Modo Telão
+    match /event_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Registro de auditoria administrativa
+    match /admin_logs/{logId} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}

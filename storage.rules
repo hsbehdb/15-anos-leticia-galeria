@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.email in [
+        'gustavogoulartsantos.0310@gmail.com',
+        'fabiolagoulart.odonto@gmail.com'
+      ];
+    }
+
+    match /events/leticia-15/{mediaType}/{userId}/{fileName} {
+      allow read: if true;
+      allow create: if isSignedIn() &&
+        request.auth.uid == userId &&
+        (
+          (mediaType == 'photos' && request.resource.contentType.matches('image/.*') && request.resource.size < 15 * 1024 * 1024) ||
+          (mediaType == 'videos' && request.resource.contentType.matches('video/.*') && request.resource.size < 60 * 1024 * 1024)
+        );
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+    }
+  }
+}
