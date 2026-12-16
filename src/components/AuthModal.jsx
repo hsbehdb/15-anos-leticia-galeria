@@ -90,8 +90,8 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
-      <div className="relative w-full max-w-md bg-gradient-to-b from-[#240f42] to-[#160829] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/25 shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-0 sm:p-4 animate-fade-in">
+      <div className="relative w-full max-w-md bg-gradient-to-b from-[#28104a] to-[#150726] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/30 shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-300" />
@@ -131,7 +131,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
                 type="button"
                 onClick={handleGoogle}
                 disabled={busy}
-                className="w-full py-3.5 px-4 rounded-full bg-white text-slate-900 font-semibold flex items-center justify-center gap-3 shadow-lg hover:bg-amber-50 active:scale-[0.99] transition disabled:opacity-60"
+                className="w-full py-3.5 px-4 rounded-full bg-white text-slate-900 font-semibold flex items-center justify-center gap-3 shadow-lg hover:bg-amber-50 btn-magic-shimmer disabled:opacity-60"
               >
                 <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                   <path
@@ -156,7 +156,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
 
               <div className="relative flex items-center justify-center">
                 <div className="border-t border-white/15 w-full" />
-                <span className="bg-[#1d0b36] px-3 text-xs uppercase tracking-wider text-purple-200/70">
+                <span className="bg-[#1e0b38] px-3 text-xs uppercase tracking-wider text-purple-200/70">
                   ou com e-mail
                 </span>
                 <div className="border-t border-white/15 w-full" />
@@ -179,7 +179,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
                     value={nome}
                     onChange={(e) => setNome(e.target.value)}
                     placeholder="Coloque seu nome completo (Ex: Mariana Silva)"
-                    className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300"
+                    className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300 transition"
                   />
                 </div>
               </div>
@@ -195,7 +195,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="seuemail@exemplo.com"
-                  className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300"
+                  className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300 transition"
                 />
               </div>
             </div>
@@ -212,7 +212,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300"
+                    className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300 transition"
                   />
                 </div>
               </div>
@@ -233,7 +233,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Repita sua senha"
-                      className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300"
+                      className="w-full pl-11 pr-4 py-3 rounded-full bg-white/10 border border-white/20 text-white placeholder-purple-300/60 focus:outline-none focus:border-amber-300 transition"
                     />
                   </div>
                 </div>
@@ -276,7 +276,7 @@ export function AuthModal({ isOpen, onClose, initialMode = 'login', initialEmail
             <button
               type="submit"
               disabled={busy}
-              className="w-full py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-purple-950 font-bold shadow-lg shadow-amber-500/25 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-60"
+              className="w-full py-3.5 rounded-full btn-royal-gold font-bold shadow-lg disabled:opacity-60"
             >
               {busy
                 ? 'Aguarde...'

@@ -68,8 +68,6 @@ export function AuthProvider({ children }) {
       try {
         const snap = await getDoc(userRef);
         if (!snap.exists()) {
-          // Primeiro acesso: cria o perfil sem preencher nome automaticamente,
-          // garantindo que o modal "Coloque seu nome completo" abra imediatamente.
           const initialProfile = {
             uid: firebaseUser.uid,
             nome: '',
@@ -232,10 +230,9 @@ export function AuthProvider({ children }) {
     try {
       await updateProfile(user, { displayName: cleanName });
     } catch {
-      // Silencioso caso updateProfile falhe
+      // Silencioso
     }
 
-    // Atualiza também o nome nas publicações anteriores deste usuário
     try {
       const qMine = query(collection(db, 'publications'), where('userId', '==', user.uid));
       const snap = await getDocs(qMine);

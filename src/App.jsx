@@ -15,6 +15,10 @@ import {
   AlertTriangle,
   CheckCircle2,
   Pencil,
+  Camera,
+  Film,
+  Instagram,
+  UserCheck,
 } from 'lucide-react';
 import {
   collection,
@@ -76,6 +80,7 @@ function MainPlatform() {
   const [editUsernameOpen, setEditUsernameOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
   const [showMobileSteps, setShowMobileSteps] = useState(false);
+  const [showDesktopSteps, setShowDesktopSteps] = useState(false);
   const [showAdminCodeModal, setShowAdminCodeModal] = useState(false);
   const [adminCodeInput, setAdminCodeInput] = useState('');
   const [toastMsg, setToastMsg] = useState('');
@@ -175,7 +180,7 @@ function MainPlatform() {
       setQuickEmail('');
       setQuickPassword('');
     } catch {
-      setQuickError('E-mail ou senha inválidos. Clique em "criar conta" se for seu primeiro acesso.');
+      setQuickError('E-mail ou senha inválidos. Clique em "Criar conta" se for seu primeiro acesso.');
     } finally {
       setQuickBusy(false);
     }
@@ -295,21 +300,23 @@ function MainPlatform() {
   });
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-white text-slate-900 overflow-x-hidden">
-      {/* CABEÇALHO MOBILE COMPACTO E RESPONSIVO (< 1024px) */}
-      <header className="lg:hidden relative text-white overflow-hidden shadow-xl">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#fcf9ff] via-[#f6efff] to-[#fef8f2] text-slate-900 overflow-x-hidden">
+      {/* =====================================================================
+          CABEÇALHO MOBILE COMPACTO E ENCANTADO (< 1024px)
+      ====================================================================== */}
+      <header className="lg:hidden relative text-white overflow-hidden shadow-[0_12px_35px_rgba(33,13,61,0.35)] rounded-b-[32px]">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
 
-        <div className="relative z-10 px-4 pt-4 pb-4 space-y-3">
+        <div className="relative z-10 px-4 pt-5 pb-5 space-y-3.5">
           {!loading && !user ? (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2.5">
                 <button
                   onClick={() => {
                     setAuthModalMode('login');
                     setAuthModalOpen(true);
                   }}
-                  className="flex-1 py-2.5 px-3 rounded-full bg-[#d8dde8] text-slate-900 font-bold text-xs sm:text-sm shadow active:scale-[0.98] transition"
+                  className="flex-1 py-2.5 px-4 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white font-semibold text-xs sm:text-sm btn-magic-shimmer"
                 >
                   Entrar
                 </button>
@@ -318,14 +325,14 @@ function MainPlatform() {
                     setAuthModalMode('register');
                     setAuthModalOpen(true);
                   }}
-                  className="flex-1 py-2.5 px-3 rounded-full bg-amber-400 text-purple-950 font-bold text-xs sm:text-sm shadow active:scale-[0.98] transition"
+                  className="flex-1 py-2.5 px-4 rounded-full btn-royal-gold font-bold text-xs sm:text-sm shadow-lg"
                 >
                   Criar Conta
                 </button>
               </div>
               <button
                 onClick={loginWithGoogle}
-                className="w-full py-2 px-4 rounded-full bg-white/95 text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow active:scale-[0.99] transition"
+                className="w-full py-2.5 px-4 rounded-full bg-white/95 hover:bg-white text-slate-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-md btn-magic-shimmer"
               >
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>Entrar rapidamente com Google</span>
@@ -339,14 +346,15 @@ function MainPlatform() {
                     type="button"
                     onClick={() => setEditUsernameOpen(true)}
                     title="Toque para colocar ou alterar seu nome completo"
-                    className="flex-1 py-2 px-4 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 font-semibold text-xs sm:text-sm truncate flex items-center justify-center gap-1.5 shadow transition"
+                    className="flex-1 py-2.5 px-4 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-amber-300/35 text-amber-100 font-semibold text-xs sm:text-sm truncate flex items-center justify-center gap-2 shadow transition"
                   >
-                    <span className="truncate">nome: {displayName}</span>
-                    <Pencil className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                    <UserCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                    <span className="truncate">{displayName}</span>
+                    <Pencil className="w-3.5 h-3.5 text-amber-300/85 shrink-0" />
                   </button>
                   <button
                     onClick={logout}
-                    className="p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white shrink-0"
+                    className="p-2.5 rounded-full bg-white/15 hover:bg-red-500/30 border border-white/20 text-white shrink-0 transition"
                     title="Sair"
                   >
                     <LogOut className="w-4 h-4" />
@@ -356,50 +364,53 @@ function MainPlatform() {
                 {isAdmin && (
                   <button
                     onClick={() => setViewMode('admin')}
-                    className="w-full py-2 px-4 rounded-full bg-[#d8dde8] text-slate-900 font-bold text-xs sm:text-sm shadow flex items-center justify-center gap-1.5"
+                    className="w-full py-2.5 px-4 rounded-full btn-royal-gold font-bold text-xs sm:text-sm shadow flex items-center justify-center gap-1.5"
                   >
-                    <Shield className="w-4 h-4 text-purple-800" />
-                    painel adm
+                    <Shield className="w-4 h-4" />
+                    Painel Administrativo
                   </button>
                 )}
               </div>
             )
           )}
 
-          <div className="pt-0.5">
+          <div className="pt-1">
             <EventTitleLogo />
-            <p className="text-center text-[11px] sm:text-xs text-purple-100/95 italic leading-relaxed mt-2 px-1">
+            <p className="text-center font-display text-[12px] sm:text-xs text-purple-100/95 italic leading-relaxed mt-2.5 px-2 drop-shadow">
               “Prepare-se para entrar em um mundo de magia! Compartilhe os momentos especiais desta noite e faça parte das lembranças inesquecíveis dos 15 anos da Letícia.”
             </p>
           </div>
 
-          <div className="flex items-center justify-center gap-3 pt-0.5">
+          {/* Filtros Fotos / Vídeos elegantes */}
+          <div className="flex items-center justify-center gap-3 pt-1">
             <button
               onClick={() => setMediaFilter(mediaFilter === 'photo' ? 'all' : 'photo')}
-              className={`flex-1 max-w-[140px] py-2 rounded-full font-semibold text-xs sm:text-sm transition shadow ${
+              className={`flex-1 max-w-[145px] py-2.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-magic-shimmer ${
                 mediaFilter === 'photo'
-                  ? 'bg-amber-400 text-purple-950 font-bold ring-2 ring-white'
-                  : 'bg-[#b35ce6] text-slate-950 hover:bg-[#c06ff0]'
+                  ? 'btn-royal-gold font-bold shadow-lg'
+                  : 'bg-purple-500/35 hover:bg-purple-500/50 text-white border border-purple-300/35 backdrop-blur-md'
               }`}
             >
-              fotos
+              <Camera className="w-3.5 h-3.5" />
+              <span>Fotos</span>
             </button>
             <button
               onClick={() => setMediaFilter(mediaFilter === 'video' ? 'all' : 'video')}
-              className={`flex-1 max-w-[140px] py-2 rounded-full font-semibold text-xs sm:text-sm transition shadow ${
+              className={`flex-1 max-w-[145px] py-2.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-magic-shimmer ${
                 mediaFilter === 'video'
-                  ? 'bg-amber-400 text-purple-950 font-bold ring-2 ring-white'
-                  : 'bg-[#b35ce6] text-slate-950 hover:bg-[#c06ff0]'
+                  ? 'btn-royal-gold font-bold shadow-lg'
+                  : 'bg-purple-500/35 hover:bg-purple-500/50 text-white border border-purple-300/35 backdrop-blur-md'
               }`}
             >
-              videos
+              <Film className="w-3.5 h-3.5" />
+              <span>Vídeos</span>
             </button>
           </div>
 
           <div>
             <button
               onClick={() => setShowMobileSteps(!showMobileSteps)}
-              className="w-full py-1.5 px-3 rounded-full bg-white/10 text-amber-200 text-[11px] font-medium flex items-center justify-center gap-1.5"
+              className="w-full py-1.5 px-3 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-amber-200 text-[11px] font-medium flex items-center justify-center gap-1.5 transition"
             >
               <span>Como participar (4 passos)</span>
               {showMobileSteps ? (
@@ -409,7 +420,7 @@ function MainPlatform() {
               )}
             </button>
             {showMobileSteps && (
-              <div className="mt-2 p-3 rounded-2xl bg-black/35 border border-white/15 text-xs text-purple-100 space-y-1">
+              <div className="mt-2 p-3.5 rounded-2xl bg-black/35 backdrop-blur-md border border-amber-300/25 text-xs text-purple-100 space-y-1 animate-fade-in">
                 <p>1. Entre e coloque seu nome completo.</p>
                 <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
                 <p>3. Publique sua lembrança no botão + abaixo.</p>
@@ -420,8 +431,10 @@ function MainPlatform() {
         </div>
       </header>
 
-      {/* PAINEL ESQUERDO DESKTOP (lg+) */}
-      <aside className="hidden lg:flex lg:w-[340px] xl:w-[380px] lg:h-screen lg:sticky lg:top-0 relative text-white flex-col justify-between p-6 overflow-y-auto shrink-0 shadow-2xl">
+      {/* =====================================================================
+          PAINEL ESQUERDO DESKTOP (lg+) — LUXO REAL & GLASSMORPHISM
+      ====================================================================== */}
+      <aside className="hidden lg:flex lg:w-[350px] xl:w-[390px] lg:h-screen lg:sticky lg:top-0 relative text-white flex-col justify-between p-6 overflow-y-auto shrink-0 shadow-[10px_0_40px_rgba(33,13,61,0.22)]">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
 
         <div className="relative z-10 space-y-3">
@@ -431,28 +444,35 @@ function MainPlatform() {
                 type="email"
                 value={quickEmail}
                 onChange={(e) => setQuickEmail(e.target.value)}
-                placeholder="login"
-                className="w-full py-2.5 px-5 rounded-full bg-[#d8dde8]/95 text-slate-900 placeholder-slate-700 text-center font-medium shadow focus:outline-none focus:ring-2 focus:ring-amber-300"
+                placeholder="Seu e-mail"
+                className="w-full py-2.5 px-5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white placeholder-purple-200/75 text-center font-medium shadow-inner focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40 transition"
               />
               <input
                 type="password"
                 value={quickPassword}
                 onChange={(e) => setQuickPassword(e.target.value)}
-                placeholder="senha"
-                className="w-full py-2.5 px-5 rounded-full bg-[#d8dde8]/95 text-slate-900 placeholder-slate-700 text-center font-medium shadow focus:outline-none focus:ring-2 focus:ring-amber-300"
+                placeholder="Sua senha"
+                className="w-full py-2.5 px-5 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white placeholder-purple-200/75 text-center font-medium shadow-inner focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40 transition"
               />
               {quickError && (
-                <p className="text-[11px] text-amber-200 bg-red-900/60 px-3 py-1.5 rounded-xl text-center">
+                <p className="text-[11px] text-amber-200 bg-red-900/65 border border-red-400/30 px-3 py-1.5 rounded-xl text-center">
                   {quickError}
                 </p>
               )}
+              <button
+                type="submit"
+                disabled={quickBusy}
+                className="w-full py-2.5 rounded-full btn-royal-gold font-bold text-xs uppercase tracking-wider shadow-lg"
+              >
+                {quickBusy ? 'Entrando...' : 'Entrar'}
+              </button>
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <button
                   type="button"
                   onClick={loginWithGoogle}
-                  className="py-2 px-4 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 text-xs font-semibold shadow transition"
+                  className="flex-1 py-2 px-3 rounded-full bg-white/95 hover:bg-white text-slate-900 text-xs font-semibold shadow btn-magic-shimmer"
                 >
-                  entrar com google
+                  Entrar com Google
                 </button>
                 <button
                   type="button"
@@ -460,18 +480,11 @@ function MainPlatform() {
                     setAuthModalMode('register');
                     setAuthModalOpen(true);
                   }}
-                  className="py-2 px-3 text-white hover:text-amber-300 font-semibold text-base transition"
+                  className="py-2 px-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/35 text-amber-200 font-semibold text-xs transition"
                 >
-                  criar conta
+                  Criar conta
                 </button>
               </div>
-              <button
-                type="submit"
-                disabled={quickBusy}
-                className="w-full py-2 rounded-full bg-amber-400/90 hover:bg-amber-400 text-purple-950 font-bold text-xs uppercase tracking-wider shadow transition"
-              >
-                {quickBusy ? 'Entrando...' : 'Entrar'}
-              </button>
             </form>
           ) : (
             <div className="space-y-2.5">
@@ -480,15 +493,16 @@ function MainPlatform() {
                   type="button"
                   onClick={() => setEditUsernameOpen(true)}
                   title="Clique para colocar ou alterar seu nome completo"
-                  className="w-full py-2.5 pl-5 pr-16 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 text-center font-medium text-base shadow truncate cursor-pointer flex items-center justify-center gap-1.5 transition"
+                  className="w-full py-2.5 pl-4 pr-12 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-amber-300/35 text-amber-100 text-center font-semibold text-sm shadow truncate cursor-pointer flex items-center justify-center gap-2 transition"
                 >
-                  <span className="truncate">nome: {displayName}</span>
-                  <Pencil className="w-3.5 h-3.5 text-purple-700 shrink-0" />
+                  <UserCheck className="w-4 h-4 text-amber-300 shrink-0" />
+                  <span className="truncate">{displayName}</span>
+                  <Pencil className="w-3.5 h-3.5 text-amber-300/80 shrink-0" />
                 </button>
                 <button
                   onClick={logout}
                   title="Sair da conta"
-                  className="absolute right-2 p-1.5 rounded-full bg-slate-800/15 hover:bg-slate-800/30 text-slate-800 transition"
+                  className="absolute right-1.5 p-2 rounded-full bg-white/10 hover:bg-red-500/35 text-white transition"
                 >
                   <LogOut className="w-4 h-4" />
                 </button>
@@ -497,75 +511,97 @@ function MainPlatform() {
               {isAdmin && (
                 <button
                   onClick={() => setViewMode('admin')}
-                  className="w-full py-2.5 px-5 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 text-center font-medium text-base shadow transition"
+                  className="w-full py-2.5 px-5 rounded-full btn-royal-gold font-bold text-sm shadow-lg flex items-center justify-center gap-2"
                 >
-                  painel adm
+                  <Shield className="w-4 h-4" />
+                  Painel Administrativo
                 </button>
               )}
 
               <div className="grid grid-cols-2 gap-2.5 pt-0.5">
                 <button
                   onClick={() => setMediaFilter(mediaFilter === 'photo' ? 'all' : 'photo')}
-                  className={`py-2 px-4 rounded-full text-center font-medium text-base shadow transition ${
+                  className={`py-2.5 px-4 rounded-full text-center font-semibold text-sm flex items-center justify-center gap-1.5 btn-magic-shimmer ${
                     mediaFilter === 'photo'
-                      ? 'bg-amber-400 text-purple-950 font-bold ring-2 ring-white'
-                      : 'bg-[#b35ce6] hover:bg-[#c370f3] text-slate-950'
+                      ? 'btn-royal-gold font-bold shadow-lg'
+                      : 'bg-purple-500/35 hover:bg-purple-500/50 text-white border border-purple-300/35 backdrop-blur-md'
                   }`}
                 >
-                  fotos
+                  <Camera className="w-4 h-4" />
+                  <span>Fotos</span>
                 </button>
                 <button
                   onClick={() => setMediaFilter(mediaFilter === 'video' ? 'all' : 'video')}
-                  className={`py-2 px-4 rounded-full text-center font-medium text-base shadow transition ${
+                  className={`py-2.5 px-4 rounded-full text-center font-semibold text-sm flex items-center justify-center gap-1.5 btn-magic-shimmer ${
                     mediaFilter === 'video'
-                      ? 'bg-amber-400 text-purple-950 font-bold ring-2 ring-white'
-                      : 'bg-[#b35ce6] hover:bg-[#c370f3] text-slate-950'
+                      ? 'btn-royal-gold font-bold shadow-lg'
+                      : 'bg-purple-500/35 hover:bg-purple-500/50 text-white border border-purple-300/35 backdrop-blur-md'
                   }`}
                 >
-                  videos
+                  <Film className="w-4 h-4" />
+                  <span>Vídeos</span>
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        <div className="relative z-10 my-auto py-6 space-y-4 text-center">
+        {/* Centro do painel esquerdo */}
+        <div className="relative z-10 my-auto py-5 space-y-4 text-center">
           <EventTitleLogo />
-          <p className="font-serif italic text-sm text-purple-50/95 leading-relaxed drop-shadow px-1">
-            Prepare-se para entrar em um mundo de magia! Venha viver comigo essa noite especial, onde sonhos se encontram, luzes brilham e momentos transformam em lembranças inesquecíveis. Sua presença tornará esse conto de fadas ainda mais especial!
+          <p className="font-display italic text-sm text-purple-50/95 leading-relaxed drop-shadow px-1">
+            “Prepare-se para entrar em um mundo de magia! Venha viver comigo essa noite especial, onde sonhos se encontram, luzes brilham e momentos transformam em lembranças inesquecíveis. Sua presença tornará esse conto de fadas ainda mais especial!”
           </p>
 
-          <div className="bg-black/25 backdrop-blur-sm border border-white/15 rounded-2xl p-3 text-left text-[11px] text-purple-100/90 space-y-1">
-            <p className="font-bold text-amber-300 uppercase tracking-wider text-[10px]">
-              ✦ Como participar:
-            </p>
-            <p>1. Entre e coloque seu nome completo.</p>
-            <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
-            <p>3. Publique sua lembrança.</p>
-            <p>4. Veja sua foto aparecer na galeria coletiva da festa!</p>
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowDesktopSteps(!showDesktopSteps)}
+              className="mx-auto px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-amber-300/25 text-amber-200 text-xs font-medium inline-flex items-center gap-1.5 transition"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Como participar</span>
+              {showDesktopSteps ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
+            {showDesktopSteps && (
+              <div className="mt-2.5 bg-black/30 backdrop-blur-md border border-amber-300/25 rounded-2xl p-3.5 text-left text-xs text-purple-100/95 space-y-1 animate-fade-in">
+                <p>1. Entre e coloque seu nome completo.</p>
+                <p>2. Tire uma foto ou escolha uma imagem da galeria.</p>
+                <p>3. Publique sua lembrança no botão + abaixo.</p>
+                <p>4. Veja sua foto aparecer na galeria coletiva e no telão!</p>
+              </div>
+            )}
           </div>
         </div>
 
+        {/* Botão "+" luminoso */}
         <div className="relative z-10 flex flex-col items-center gap-2 pt-2">
           <button
             onClick={handleOpenUpload}
             title="Publicar foto ou vídeo"
-            className="w-14 h-14 rounded-full bg-[#d8dde8]/95 hover:bg-white text-slate-900 flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition"
+            className="w-16 h-16 rounded-full btn-royal-gold flex items-center justify-center animate-pulse-glow"
           >
-            <Plus className="w-7 h-7 stroke-[2.5]" />
+            <Plus className="w-8 h-8 stroke-[2.75]" />
           </button>
-          <span className="text-[11px] text-amber-200/90 font-medium">
+          <span className="text-xs text-amber-200/95 font-semibold tracking-wide">
             {user ? 'Publicar foto ou vídeo' : 'Entre para publicar'}
           </span>
         </div>
       </aside>
 
-      {/* GALERIA COLETIVA EM TEMPO REAL */}
-      <main className="flex-1 bg-white min-h-screen flex flex-col min-w-0">
-        <div className="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-100 px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
+      {/* =====================================================================
+          ÁREA PRINCIPAL DIREITA — GALERIA COLETIVA PEROLADA EM TEMPO REAL
+      ====================================================================== */}
+      <main className="flex-1 min-h-screen flex flex-col min-w-0">
+        {/* Barra superior de vidro fosco */}
+        <div className="sticky top-0 z-20 bg-white/75 backdrop-blur-xl border-b border-purple-200/50 px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-            <span className="text-xs sm:text-sm font-semibold text-slate-700 truncate">
+            <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0 shadow-[0_0_8px_#10b981]" />
+            <span className="text-xs sm:text-sm font-bold text-purple-950 truncate">
               {mediaFilter === 'all' && `Galeria ao Vivo (${galleryItems.length})`}
               {mediaFilter === 'photo' && `Fotos da Festa (${galleryItems.length})`}
               {mediaFilter === 'video' && `Vídeos da Festa (${galleryItems.length})`}
@@ -582,7 +618,7 @@ function MainPlatform() {
 
           <button
             onClick={() => setViewMode('telao')}
-            className="px-3.5 sm:px-4 py-2 rounded-full bg-purple-950 hover:bg-purple-900 text-amber-300 text-xs font-bold flex items-center gap-1.5 shadow-sm shrink-0 transition"
+            className="px-4 py-2 rounded-full bg-gradient-to-r from-[#28104a] to-[#461c80] hover:from-[#341561] hover:to-[#56239c] text-amber-300 border border-amber-300/35 text-xs font-bold flex items-center gap-1.5 shadow-md btn-magic-shimmer shrink-0"
           >
             <Tv className="w-3.5 h-3.5" />
             Modo Telão
@@ -591,19 +627,19 @@ function MainPlatform() {
 
         <div className="flex-1 p-3.5 sm:p-8 pb-28 lg:pb-10">
           {galleryItems.length === 0 ? (
-            <div className="max-w-md mx-auto text-center py-14 px-4 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center mx-auto">
-                <Sparkles className="w-8 h-8" />
+            <div className="max-w-md mx-auto text-center py-16 px-6 bg-white/80 backdrop-blur-md rounded-[32px] border border-purple-200/60 shadow-xl space-y-4 animate-fade-in">
+              <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-100 via-pink-100 to-amber-100 text-purple-700 flex items-center justify-center mx-auto animate-float-slow shadow-inner">
+                <Sparkles className="w-8 h-8 text-amber-500" />
               </div>
               <h2 className="font-serif text-xl font-bold text-purple-950">
                 A galeria mágica está pronta!
               </h2>
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 Ainda não há {mediaFilter === 'video' ? 'vídeos' : 'publicações'} nesta seção. Seja o primeiro convidado a registrar um momento especial da Letícia!
               </p>
               <button
                 onClick={handleOpenUpload}
-                className="px-6 py-3 rounded-full bg-gradient-to-r from-purple-700 to-pink-600 text-white font-bold text-sm shadow-lg hover:brightness-105 transition"
+                className="px-7 py-3.5 rounded-full btn-royal-gold font-bold text-sm shadow-lg"
               >
                 + Publicar Primeira Lembrança
               </button>
@@ -615,11 +651,11 @@ function MainPlatform() {
                 return (
                   <article
                     key={item.id}
-                    className="break-inside-avoid flex flex-col gap-2 animate-fade-in"
+                    className="break-inside-avoid flex flex-col gap-2.5 animate-fade-in group"
                   >
                     <div
                       onClick={() => setLightboxItem(item)}
-                      className="relative rounded-[20px] sm:rounded-[26px] overflow-hidden shadow-md border border-purple-100/80 cursor-pointer group"
+                      className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden bg-white shadow-[0_10px_28px_-10px_rgba(88,28,135,0.2)] group-hover:shadow-[0_18px_38px_-10px_rgba(168,85,247,0.34)] border-2 border-white group-hover:border-amber-300/80 cursor-pointer transition-all duration-300"
                     >
                       {item.mediaType === 'video' ? (
                         <>
@@ -631,7 +667,7 @@ function MainPlatform() {
                             className="w-full h-auto block group-hover:scale-[1.03] transition duration-500"
                           />
                           <div className="absolute inset-0 bg-purple-950/15 flex items-center justify-center pointer-events-none">
-                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 text-purple-950 flex items-center justify-center shadow-lg">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 text-purple-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition">
                               <Play className="w-5 h-5 fill-current ml-0.5" />
                             </div>
                           </div>
@@ -653,33 +689,48 @@ function MainPlatform() {
                             handleDeletePublication(item);
                           }}
                           title="Excluir minha foto"
-                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-neutral-800/80 hover:bg-red-600 text-white flex items-center justify-center shadow transition"
+                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-purple-950/75 hover:bg-rose-600 text-white flex items-center justify-center shadow backdrop-blur-sm transition"
                         >
                           <X className="w-4 h-4" />
                         </button>
                       )}
                     </div>
 
+                    {/* Rodapé elegante do card: sem pílulas cinzas */}
                     {isAdmin ? (
-                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleShareInstagram(item)}
-                          className="py-2 px-2.5 sm:px-3 rounded-full bg-[#d8dde8] hover:bg-slate-300 text-slate-900 font-medium text-xs sm:text-sm text-center transition"
-                        >
-                          postar
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeletePublication(item)}
-                          className="py-2 px-2.5 sm:px-3 rounded-full bg-[#f03e3e] hover:bg-red-600 text-slate-950 font-medium text-xs sm:text-sm text-center transition"
-                        >
-                          excluir
-                        </button>
+                      <div className="space-y-1.5">
+                        <p className="text-[11px] font-bold text-purple-950/85 text-center truncate px-2">
+                          ✦ {item.userName || 'Convidado'}
+                        </p>
+                        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleShareInstagram(item)}
+                            className="py-2 px-2.5 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm btn-magic-shimmer"
+                          >
+                            <Instagram className="w-3.5 h-3.5" />
+                            <span>Postar</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePublication(item)}
+                            className="py-2 px-2.5 rounded-full bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Excluir</span>
+                          </button>
+                        </div>
                       </div>
                     ) : (
-                      <div className="py-1.5 sm:py-2 px-3 sm:px-4 rounded-full bg-[#d8dde8] text-slate-900 text-center text-xs sm:text-sm font-medium leading-tight truncate">
-                        {item.userName || 'Convidado'}
+                      <div className="py-2 px-3.5 rounded-2xl bg-white/90 backdrop-blur-sm border border-purple-200/75 shadow-sm text-center">
+                        <p className="text-purple-950 text-xs sm:text-sm font-bold leading-tight truncate">
+                          ✦ {item.userName || 'Convidado'}
+                        </p>
+                        {item.caption && (
+                          <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2 leading-snug">
+                            “{item.caption}”
+                          </p>
+                        )}
                       </div>
                     )}
                   </article>
@@ -691,11 +742,11 @@ function MainPlatform() {
       </main>
 
       {/* BARRA INFERIOR MOBILE (< 1024px) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1c0b36]/95 backdrop-blur-md border-t border-amber-300/20 px-3 pt-2 safe-pb flex items-center justify-around text-white">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1c0b36]/95 backdrop-blur-xl border-t border-amber-300/25 px-3 pt-2 safe-pb flex items-center justify-around text-white shadow-[0_-8px_30px_rgba(20,8,38,0.45)]">
         <button
           onClick={() => setMediaFilter('all')}
-          className={`flex flex-col items-center gap-0.5 text-[11px] font-medium min-w-[56px] ${
-            mediaFilter === 'all' ? 'text-amber-300' : 'text-purple-200'
+          className={`flex flex-col items-center gap-0.5 text-[11px] font-semibold min-w-[58px] transition ${
+            mediaFilter === 'all' ? 'text-amber-300 scale-105' : 'text-purple-200'
           }`}
         >
           <Sparkles className="w-5 h-5" />
@@ -704,7 +755,7 @@ function MainPlatform() {
 
         <button
           onClick={handleOpenUpload}
-          className="-mt-7 w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400 via-yellow-300 to-amber-500 text-purple-950 flex items-center justify-center shadow-xl border-4 border-[#1c0b36] active:scale-95 transition shrink-0"
+          className="-mt-7 w-14 h-14 rounded-full btn-royal-gold flex items-center justify-center border-4 border-[#1c0b36] animate-pulse-glow shrink-0"
           aria-label="Publicar foto ou vídeo"
         >
           <Plus className="w-7 h-7 stroke-[2.75]" />
@@ -713,7 +764,7 @@ function MainPlatform() {
         {isAdmin ? (
           <button
             onClick={() => setViewMode('admin')}
-            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-amber-300 min-w-[56px]"
+            className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-amber-300 min-w-[58px]"
           >
             <Shield className="w-5 h-5" />
             <span>Painel ADM</span>
@@ -721,7 +772,7 @@ function MainPlatform() {
         ) : (
           <button
             onClick={() => setViewMode('telao')}
-            className="flex flex-col items-center gap-0.5 text-[11px] font-medium text-purple-200 hover:text-amber-300 min-w-[56px]"
+            className="flex flex-col items-center gap-0.5 text-[11px] font-semibold text-purple-200 hover:text-amber-300 min-w-[58px] transition"
           >
             <Tv className="w-5 h-5" />
             <span>Telão</span>
@@ -730,19 +781,20 @@ function MainPlatform() {
       </nav>
 
       {toastMsg && (
-        <div className="fixed top-4 right-4 left-4 sm:left-auto sm:right-5 z-50 bg-purple-950 text-amber-200 border border-amber-400/40 px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-semibold text-center animate-fade-in">
+        <div className="fixed top-4 right-4 left-4 sm:left-auto sm:right-5 z-50 bg-purple-950 text-amber-200 border border-amber-400/45 px-5 py-3 rounded-full shadow-2xl text-xs sm:text-sm font-semibold text-center animate-fade-in">
           ✦ {toastMsg}
         </div>
       )}
 
+      {/* Lightbox ampliado */}
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-50 bg-[#140826]/92 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-fade-in"
+          className="fixed inset-0 z-50 bg-[#140826]/92 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-scale-in"
         >
           <button
             onClick={() => setLightboxItem(null)}
-            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white"
+            className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
           >
             <X className="w-6 h-6" />
           </button>
@@ -757,28 +809,28 @@ function MainPlatform() {
                 controls
                 autoPlay
                 playsInline
-                className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/35 shadow-2xl"
+                className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/45 shadow-2xl"
               />
             ) : (
               <img
                 src={getDisplayImageUrl(lightboxItem.mediaUrl)}
                 alt={lightboxItem.userName}
-                className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/35 shadow-2xl"
+                className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/45 shadow-2xl"
               />
             )}
 
-            <div className="text-center text-white space-y-1 max-w-lg px-2">
+            <div className="text-center text-white space-y-1.5 max-w-lg px-2">
               <p className="font-serif text-base sm:text-lg font-bold text-amber-300">
-                {lightboxItem.userName}
+                ✦ {lightboxItem.userName} ✦
               </p>
               {lightboxItem.caption && (
-                <p className="text-xs sm:text-sm text-purple-100">{lightboxItem.caption}</p>
+                <p className="text-xs sm:text-sm text-purple-100">“{lightboxItem.caption}”</p>
               )}
               {isAdmin && (
                 <div className="flex flex-wrap justify-center gap-2.5 pt-2">
                   <button
                     onClick={() => handleShareInstagram(lightboxItem)}
-                    className="px-4 py-2 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white text-xs font-bold flex items-center gap-1.5 btn-magic-shimmer"
                   >
                     <Share2 className="w-3.5 h-3.5" /> Compartilhar no Instagram
                   </button>
@@ -788,7 +840,7 @@ function MainPlatform() {
                       setLightboxItem(null);
                       handleDeletePublication(target);
                     }}
-                    className="px-4 py-2 rounded-full bg-red-600 text-white text-xs font-bold flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5 transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> Excluir
                   </button>
@@ -800,10 +852,10 @@ function MainPlatform() {
       )}
 
       {showAdminCodeModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in">
           <form
             onSubmit={handleActivateAdminCode}
-            className="bg-[#210d3d] text-white border border-amber-300/30 rounded-3xl p-6 max-w-sm w-full space-y-4"
+            className="bg-[#210d3d] text-white border border-amber-300/35 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-amber-300 flex items-center gap-2">
@@ -829,7 +881,7 @@ function MainPlatform() {
             />
             <button
               type="submit"
-              className="w-full py-2.5 rounded-full bg-amber-400 text-purple-950 font-bold text-sm"
+              className="w-full py-2.5 rounded-full btn-royal-gold font-bold text-sm"
             >
               Ativar Painel ADM
             </button>
@@ -837,7 +889,6 @@ function MainPlatform() {
         </div>
       )}
 
-      {/* Modal automático no primeiro login com Google: "Coloque seu nome completo" */}
       <UsernameModal
         isOpen={needsUsername || editUsernameOpen}
         required={needsUsername}

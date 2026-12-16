@@ -74,8 +74,8 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 bg-gradient-to-b from-black/50 to-transparent">
         <div className="flex items-center gap-3 sm:gap-4">
           <EventTitleLogo compact />
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/30 text-amber-200 text-xs font-medium">
-            <Sparkles className="w-3.5 h-3.5" />
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/35 text-amber-200 text-xs font-medium backdrop-blur-md">
+            <Sparkles className="w-3.5 h-3.5 animate-pulse" />
             Galeria ao Vivo ({visibleItems.length} {visibleItems.length === 1 ? 'lembrança' : 'lembranças'})
           </span>
           {isPaused && (
@@ -106,8 +106,8 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
 
       <div className="relative z-10 flex-1 flex items-center justify-center px-3 sm:px-8 py-2 overflow-hidden">
         {visibleItems.length === 0 ? (
-          <div className="text-center max-w-lg space-y-4 bg-black/35 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-amber-300/25">
-            <Sparkles className="w-12 h-12 text-amber-300 mx-auto animate-pulse" />
+          <div className="text-center max-w-lg space-y-4 bg-black/35 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-amber-300/30 animate-scale-in">
+            <Sparkles className="w-12 h-12 text-amber-300 mx-auto animate-float-slow" />
             <h2 className="font-serif text-xl sm:text-3xl font-bold text-amber-200">
               Aguardando as primeiras lembranças!
             </h2>
@@ -120,7 +120,7 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
             {visibleItems.slice(0, 8).map((item) => (
               <div
                 key={item.id}
-                className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-purple-950/40 border border-amber-300/30 shadow-2xl flex flex-col animate-fade-in"
+                className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-purple-950/40 border border-amber-300/35 shadow-2xl flex flex-col animate-scale-in"
               >
                 <div className="flex-1 overflow-hidden">
                   {item.mediaType === 'video' ? (
@@ -153,7 +153,7 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
           currentItem && (
             <div
               key={currentItem.id}
-              className="w-full h-full flex flex-col items-center justify-center animate-fade-in"
+              className="w-full h-full flex flex-col items-center justify-center animate-scale-in"
             >
               {currentItem.mediaType === 'video' ? (
                 <video
@@ -165,17 +165,17 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
                   onEnded={() =>
                     setCurrentIndex((prev) => (prev + 1) % visibleItems.length)
                   }
-                  className="block max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] w-auto h-auto object-contain rounded-[24px] sm:rounded-[32px] border-2 border-amber-300/45 shadow-[0_0_60px_rgba(250,204,21,0.22)]"
+                  className="block max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] w-auto h-auto object-contain rounded-[24px] sm:rounded-[32px] border-2 border-amber-300/55 shadow-[0_0_70px_rgba(250,204,21,0.28)]"
                 />
               ) : (
                 <img
                   src={getDisplayImageUrl(currentItem.mediaUrl)}
                   alt={currentItem.userName}
-                  className="block max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] w-auto h-auto object-contain rounded-[24px] sm:rounded-[32px] border-2 border-amber-300/45 shadow-[0_0_60px_rgba(250,204,21,0.22)]"
+                  className="block max-w-[92vw] max-h-[68vh] sm:max-h-[73vh] w-auto h-auto object-contain rounded-[24px] sm:rounded-[32px] border-2 border-amber-300/55 shadow-[0_0_70px_rgba(250,204,21,0.28)]"
                 />
               )}
 
-              <div className="mt-3 sm:mt-4 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full bg-black/55 backdrop-blur-md border border-amber-300/30 text-center max-w-[92vw] sm:max-w-2xl">
+              <div className="mt-3 sm:mt-4 px-5 sm:px-8 py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-purple-950/80 via-[#2b1052]/85 to-purple-950/80 backdrop-blur-md border border-amber-300/40 shadow-xl text-center max-w-[92vw] sm:max-w-2xl">
                 <p className="text-amber-300 font-serif font-bold text-sm sm:text-xl truncate">
                   ✦ {currentItem.userName} ✦
                 </p>

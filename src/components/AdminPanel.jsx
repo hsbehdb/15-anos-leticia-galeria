@@ -105,7 +105,7 @@ export function AdminPanel({
         createdAt: serverTimestamp(),
       });
     } catch {
-      // Silencioso caso log falhe
+      // Silencioso
     }
   };
 
@@ -347,7 +347,7 @@ export function AdminPanel({
   ];
 
   return (
-    <div className="min-h-screen bg-[#f8f6fc] text-slate-900 overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-[#fcf9ff] via-[#f5edff] to-[#fef7f0] text-slate-900 overflow-x-hidden">
       <header className="sticky top-0 z-30 bg-gradient-to-r from-[#210d3d] via-[#351661] to-[#210d3d] text-white px-4 sm:px-8 py-4 shadow-lg">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -370,7 +370,7 @@ export function AdminPanel({
 
           <button
             onClick={onOpenTelao}
-            className="px-4 py-2 rounded-full bg-amber-400 text-purple-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow hover:brightness-105 transition"
+            className="px-4 py-2 rounded-full btn-royal-gold font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow"
           >
             <Tv className="w-4 h-4" />
             Modo Telão
@@ -409,29 +409,29 @@ export function AdminPanel({
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-              <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
+              <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
                 <p className="text-[11px] font-semibold text-purple-600 uppercase">Convidados</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{usersList.length}</p>
               </div>
-              <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
+              <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
                 <p className="text-[11px] font-semibold text-pink-600 uppercase">Fotos Enviadas</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{totalPhotos}</p>
               </div>
-              <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
+              <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
                 <p className="text-[11px] font-semibold text-amber-600 uppercase">Vídeos Enviados</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{totalVideos}</p>
               </div>
-              <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
+              <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
                 <p className="text-[11px] font-semibold text-indigo-600 uppercase">Total Registros</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{publications.length}</p>
               </div>
-              <div className="bg-white p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100 col-span-2 lg:col-span-1">
+              <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100 col-span-2 lg:col-span-1">
                 <p className="text-[11px] font-semibold text-emerald-600 uppercase">Armazenamento</p>
                 <p className="text-2xl font-extrabold text-slate-900 mt-1">{formatBytes(totalBytes)}</p>
               </div>
             </div>
 
-            <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 flex flex-wrap items-center justify-between gap-4">
+            <div className="bg-white/90 backdrop-blur-sm p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-bold text-base sm:text-lg text-purple-950">Controle Rápido da Festa</h2>
                 <p className="text-xs sm:text-sm text-slate-500">
@@ -462,14 +462,14 @@ export function AdminPanel({
                 <button
                   onClick={() => handleDownloadZip(publications, 'completo')}
                   disabled={busyAction}
-                  className="flex-1 sm:flex-initial justify-center px-5 py-2.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition"
+                  className="flex-1 sm:flex-initial justify-center px-5 py-2.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 btn-magic-shimmer"
                 >
                   <Download className="w-4 h-4" /> Baixar ZIP
                 </button>
               </div>
             </div>
 
-            <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100">
+            <div className="bg-white/90 backdrop-blur-sm p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100">
               <h3 className="font-bold text-base text-purple-950 mb-4">
                 Últimas Publicações Recebidas
               </h3>
@@ -501,7 +501,7 @@ export function AdminPanel({
 
         {activeTab === 'media' && (
           <div className="space-y-4">
-            <div className="bg-white p-4 rounded-3xl shadow-sm border border-purple-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white/90 backdrop-blur-sm p-4 rounded-3xl shadow-sm border border-purple-100 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap gap-2">
                 {[
                   { id: 'all', label: `Todas (${publications.length})` },
@@ -556,7 +556,7 @@ export function AdminPanel({
               {filteredPubs.map((pub) => (
                 <div
                   key={pub.id}
-                  className="break-inside-avoid bg-white rounded-3xl p-4 shadow-sm border border-purple-100 flex flex-col gap-3"
+                  className="break-inside-avoid bg-white/95 rounded-3xl p-4 shadow-sm border border-purple-100 flex flex-col gap-3"
                 >
                   <div className="relative rounded-2xl overflow-hidden">
                     {pub.mediaType === 'video' ? (
@@ -604,10 +604,10 @@ export function AdminPanel({
                   <div className="grid grid-cols-3 gap-2 pt-1">
                     <button
                       onClick={() => onShareInstagram(pub)}
-                      className="py-2 px-3 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold flex items-center justify-center gap-1 transition"
+                      className="py-2 px-3 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold flex items-center justify-center gap-1 transition hover:brightness-110"
                     >
                       <Share2 className="w-3.5 h-3.5" />
-                      Postar
+                      Instagram
                     </button>
 
                     {pub.status !== 'approved' ? (
@@ -630,7 +630,7 @@ export function AdminPanel({
 
                     <button
                       onClick={() => setConfirmDeletePub(pub)}
-                      className="py-2 px-3 rounded-full bg-red-500 hover:bg-red-600 text-white text-xs font-bold flex items-center justify-center gap-1 transition"
+                      className="py-2 px-3 rounded-full bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white text-xs font-bold flex items-center justify-center gap-1 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Excluir
@@ -643,7 +643,7 @@ export function AdminPanel({
         )}
 
         {activeTab === 'users' && (
-          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
+          <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="font-bold text-lg text-purple-950">
                 Convidados Cadastrados ({usersList.length})
@@ -756,7 +756,7 @@ export function AdminPanel({
         {activeTab === 'telao' && (
           <form
             onSubmit={handleSaveSettings}
-            className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-6 max-w-3xl"
+            className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-6 max-w-3xl"
           >
             <h2 className="font-bold text-lg text-purple-950">
               Configurações do Telão, Instagram e Encerramento
@@ -891,7 +891,7 @@ export function AdminPanel({
             <button
               type="submit"
               disabled={busyAction}
-              className="w-full sm:w-auto justify-center px-6 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 shadow transition"
+              className="w-full sm:w-auto justify-center px-6 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 btn-magic-shimmer shadow"
             >
               <Save className="w-4 h-4" />
               Salvar Configurações em Tempo Real
@@ -900,7 +900,7 @@ export function AdminPanel({
         )}
 
         {activeTab === 'instagram' && (
-          <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-5">
+          <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="font-bold text-lg text-purple-950">
@@ -914,7 +914,7 @@ export function AdminPanel({
                 href={`https://www.instagram.com/${cleanIgHandle}/`}
                 target="_blank"
                 rel="noreferrer"
-                className="px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white font-bold text-xs flex items-center gap-2 shadow"
+                className="px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white font-bold text-xs flex items-center gap-2 btn-magic-shimmer shadow"
               >
                 <Instagram className="w-4 h-4" />
                 Abrir @{cleanIgHandle}
@@ -925,7 +925,7 @@ export function AdminPanel({
               {publications.map((pub) => (
                 <div
                   key={pub.id}
-                  className="break-inside-avoid rounded-2xl border border-slate-200 overflow-hidden bg-slate-50 flex flex-col"
+                  className="break-inside-avoid rounded-2xl border border-purple-100 overflow-hidden bg-white shadow-sm flex flex-col"
                 >
                   <div>
                     {pub.mediaType === 'video' ? (
@@ -942,7 +942,7 @@ export function AdminPanel({
                     <p className="text-xs font-bold text-slate-800 truncate">{pub.userName}</p>
                     <button
                       onClick={() => onShareInstagram(pub)}
-                      className="w-full py-2 px-3 rounded-full bg-gradient-to-r from-pink-600 to-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-105 transition"
+                      className="w-full py-2 px-3 rounded-full bg-gradient-to-r from-pink-600 to-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-110 transition"
                     >
                       <Instagram className="w-3.5 h-3.5" />
                       Compartilhar
@@ -956,7 +956,7 @@ export function AdminPanel({
 
         {activeTab === 'qrcode' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
+            <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
               <h2 className="font-bold text-lg text-purple-950">
                 Gerador de QR Code & Arte para as Mesas
               </h2>
@@ -981,7 +981,7 @@ export function AdminPanel({
                   <a
                     href={qrPngUrl}
                     download="qrcode-15-anos-leticia.png"
-                    className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 transition"
+                    className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 btn-magic-shimmer"
                   >
                     <Download className="w-4 h-4" />
                     Baixar QR Code (PNG)
@@ -990,7 +990,7 @@ export function AdminPanel({
                 <button
                   type="button"
                   onClick={handlePrintTableCard}
-                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-amber-400 hover:bg-amber-500 text-purple-950 font-bold text-sm flex items-center gap-2 transition"
+                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full btn-royal-gold font-bold text-sm flex items-center gap-2"
                 >
                   <Printer className="w-4 h-4" />
                   Imprimir / Salvar Arte de Mesa (PDF)
@@ -1039,7 +1039,7 @@ export function AdminPanel({
 
         {activeTab === 'export' && (
           <div className="space-y-6">
-            <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
+            <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
               <h2 className="font-bold text-lg text-purple-950">
                 Download Completo & Exportação Pós-Festa
               </h2>
@@ -1050,7 +1050,7 @@ export function AdminPanel({
                 <button
                   onClick={() => handleDownloadZip(publications, 'completo')}
                   disabled={busyAction}
-                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 transition disabled:opacity-60"
+                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 btn-magic-shimmer disabled:opacity-60"
                 >
                   <Archive className="w-4 h-4" />
                   Baixar Tudo em ZIP ({publications.length} arquivos)
@@ -1063,7 +1063,7 @@ export function AdminPanel({
                     )
                   }
                   disabled={busyAction}
-                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm flex items-center gap-2 transition disabled:opacity-60"
+                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm flex items-center gap-2 btn-magic-shimmer disabled:opacity-60"
                 >
                   <Download className="w-4 h-4" />
                   Baixar Somente Fotos ({totalPhotos})
@@ -1071,7 +1071,7 @@ export function AdminPanel({
               </div>
             </div>
 
-            <div className="bg-white p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100">
+            <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100">
               <h3 className="font-bold text-base text-purple-950 mb-3">
                 Histórico de Ações Administrativas
               </h3>
@@ -1100,7 +1100,7 @@ export function AdminPanel({
       </main>
 
       {confirmDeletePub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-fade-in">
           <div className="bg-white rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl">
             <h3 className="font-bold text-lg text-slate-900">Excluir publicação?</h3>
             <p className="text-sm text-slate-600">

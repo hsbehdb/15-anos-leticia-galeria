@@ -32,11 +32,11 @@ export function UsernameModal({ isOpen, onClose, required = false, onOpenAdminCo
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
-      <div className="relative w-full max-w-md bg-gradient-to-b from-[#250f45] to-[#150729] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/35 shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-md p-0 sm:p-4 animate-fade-in">
+      <div className="relative w-full max-w-md bg-gradient-to-b from-[#29104d] to-[#140726] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/35 shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden">
         <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-300" />
+            <Sparkles className="w-5 h-5 text-amber-300 animate-pulse" />
             <h2 className="font-serif text-base sm:text-lg font-bold text-amber-200">
               {required ? 'Coloque seu nome completo' : 'Alterar seu nome completo'}
             </h2>
@@ -54,7 +54,7 @@ export function UsernameModal({ isOpen, onClose, required = false, onOpenAdminCo
         </div>
 
         <form onSubmit={handleSubmit} className="p-5 sm:p-6 space-y-4">
-          <div className="p-3.5 rounded-2xl bg-amber-400/15 border border-amber-300/35 space-y-1">
+          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-400/20 via-purple-500/20 to-pink-500/20 border border-amber-300/35 space-y-1">
             <p className="text-sm sm:text-base font-bold text-amber-300">
               Coloque seu nome completo
             </p>
@@ -84,7 +84,7 @@ export function UsernameModal({ isOpen, onClose, required = false, onOpenAdminCo
                 value={nameInput}
                 onChange={(e) => setNameInput(e.target.value)}
                 placeholder="Coloque seu nome completo (Ex: Mariana Silva)"
-                className="w-full pl-11 pr-4 py-3.5 rounded-full bg-white/10 border border-amber-300/45 text-white placeholder-purple-300/65 focus:outline-none focus:border-amber-300"
+                className="w-full pl-11 pr-4 py-3.5 rounded-full bg-white/10 border border-amber-300/45 text-white placeholder-purple-300/65 focus:outline-none focus:ring-2 focus:ring-amber-300/50 focus:border-amber-300 transition"
               />
             </div>
           </div>
@@ -92,7 +92,7 @@ export function UsernameModal({ isOpen, onClose, required = false, onOpenAdminCo
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-purple-950 font-bold shadow-lg shadow-amber-500/25 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-60"
+            className="w-full py-3.5 rounded-full btn-royal-gold font-bold shadow-lg disabled:opacity-60"
           >
             {busy ? 'Salvando...' : 'Salvar meu nome completo'}
           </button>

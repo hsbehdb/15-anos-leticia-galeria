@@ -19,15 +19,72 @@
 .gold-foil-text {
   background: linear-gradient(
     180deg,
-    #fff7cc 0%,
+    #fffbeb 0%,
     #fde047 28%,
     #eab308 55%,
-    #fef08a 78%,
+    #fef08a 80%,
     #ca8a04 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 3px 10px rgba(234, 179, 8, 0.45));
+  filter: drop-shadow(0 3px 12px rgba(234, 179, 8, 0.5));
+}
+
+/* Botões mágicos com efeito de luz deslizante (shimmer) e resposta tátil */
+.btn-royal-gold {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fde047 0%, #facc15 45%, #eab308 100%);
+  color: #210d3d;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.btn-royal-gold:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 10px 26px -4px rgba(250, 204, 21, 0.55);
+  filter: brightness(1.04);
+}
+
+.btn-royal-gold:active {
+  transform: scale(0.97);
+}
+
+.btn-royal-gold::after,
+.btn-magic-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  animation: shimmerSweep 4s infinite ease-in-out;
+  pointer-events: none;
+}
+
+.btn-magic-shimmer {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.btn-magic-shimmer:hover {
+  transform: translateY(-2px);
+}
+
+.btn-magic-shimmer:active {
+  transform: scale(0.97);
+}
+
+@keyframes shimmerSweep {
+  0% { left: -120%; }
+  45%, 100% { left: 160%; }
 }
 
 .safe-pb {

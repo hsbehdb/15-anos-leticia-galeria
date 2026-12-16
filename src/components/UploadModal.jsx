@@ -196,8 +196,8 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4 animate-fade-in">
-      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#250f45] to-[#150729] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/25 shadow-2xl overflow-hidden max-h-[94vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-md p-0 sm:p-4 animate-fade-in">
+      <div className="relative w-full max-w-lg bg-gradient-to-b from-[#28104a] to-[#150726] text-white rounded-t-3xl sm:rounded-3xl border border-amber-300/30 shadow-[0_20px_60px_rgba(0,0,0,0.65)] overflow-hidden max-h-[94vh] overflow-y-auto">
         <div className="flex items-center justify-between px-5 sm:px-6 pt-5 pb-3 border-b border-white/10">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-amber-300" />
@@ -278,14 +278,14 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="flex-1 py-3.5 px-5 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-semibold transition"
+                  className="flex-1 py-3.5 px-5 rounded-full bg-purple-600 hover:bg-purple-500 text-white font-semibold btn-magic-shimmer"
                 >
                   Enviar outra foto/vídeo
                 </button>
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="flex-1 py-3.5 px-5 rounded-full bg-amber-400 text-purple-950 font-bold hover:brightness-105 transition"
+                  className="flex-1 py-3.5 px-5 rounded-full btn-royal-gold font-bold"
                 >
                   Ver na Galeria
                 </button>
@@ -296,7 +296,7 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="w-full p-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-purple-950 font-bold flex items-center justify-center gap-3 shadow-lg shadow-amber-500/20 active:scale-[0.99] transition"
+                className="w-full p-4 rounded-2xl btn-royal-gold font-bold flex items-center justify-center gap-3 shadow-lg"
               >
                 <Camera className="w-6 h-6" />
                 <span className="text-base">Tirar Foto Agora (Câmera)</span>
@@ -306,7 +306,7 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
                 <button
                   type="button"
                   onClick={() => galleryPhotoInputRef.current?.click()}
-                  className="p-4 rounded-2xl bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/30 flex flex-col items-center justify-center gap-2 transition active:scale-[0.98]"
+                  className="p-4 rounded-2xl bg-purple-600/35 hover:bg-purple-600/55 border border-purple-300/30 flex flex-col items-center justify-center gap-2 btn-magic-shimmer"
                 >
                   <ImageIcon className="w-7 h-7 text-pink-300" />
                   <span className="text-sm font-semibold">Foto da Galeria</span>
@@ -315,7 +315,7 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
                 <button
                   type="button"
                   onClick={() => videoInputRef.current?.click()}
-                  className="p-4 rounded-2xl bg-purple-600/40 hover:bg-purple-600/60 border border-purple-400/30 flex flex-col items-center justify-center gap-2 transition active:scale-[0.98]"
+                  className="p-4 rounded-2xl bg-purple-600/35 hover:bg-purple-600/55 border border-purple-300/30 flex flex-col items-center justify-center gap-2 btn-magic-shimmer"
                 >
                   <Video className="w-7 h-7 text-amber-300" />
                   <span className="text-sm font-semibold">Vídeo da Galeria</span>
@@ -334,14 +334,14 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
                   <img
                     src={previewUrl}
                     alt="Prévia"
-                    className="block max-w-full max-h-72 w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/30 shadow-lg"
+                    className="block max-w-full max-h-72 w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/35 shadow-lg"
                   />
                 ) : (
                   <video
                     src={previewUrl}
                     controls
                     playsInline
-                    className="block max-w-full max-h-72 w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/30 shadow-lg"
+                    className="block max-w-full max-h-72 w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/35 shadow-lg"
                   />
                 )}
                 {!uploading && (
@@ -390,7 +390,7 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
                 type="button"
                 disabled={uploading}
                 onClick={handlePublish}
-                className="w-full py-3.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-purple-950 font-bold flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 hover:brightness-105 active:scale-[0.99] transition disabled:opacity-60"
+                className="w-full py-3.5 rounded-full btn-royal-gold font-bold flex items-center justify-center gap-2 shadow-lg disabled:opacity-60"
               >
                 <UploadCloud className="w-5 h-5" />
                 <span>{uploading ? 'Publicando...' : 'Confirmar e Publicar Agora'}</span>
