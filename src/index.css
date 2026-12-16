@@ -30,6 +30,71 @@
   filter: drop-shadow(0 3px 12px rgba(234, 179, 8, 0.5));
 }
 
+/* Brilho metálico animado deslizando pelas letras de "LETÍCIA" */
+.gold-foil-animated {
+  background: linear-gradient(
+    110deg,
+    #eab308 0%,
+    #fde047 20%,
+    #ffffff 36%,
+    #facc15 50%,
+    #ca8a04 68%,
+    #fef08a 84%,
+    #eab308 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldFoilFlow 4.2s ease-in-out infinite, goldDropGlow 3.2s ease-in-out infinite;
+}
+
+@keyframes goldFoilFlow {
+  0% { background-position: 100% 50%; }
+  50% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+@keyframes goldDropGlow {
+  0%, 100% {
+    filter: drop-shadow(0 4px 12px rgba(250, 204, 21, 0.45));
+  }
+  50% {
+    filter: drop-shadow(0 6px 24px rgba(253, 224, 71, 0.85));
+  }
+}
+
+/* Levitação suave e respiração encantada no bloco do título */
+.animate-title-levitate {
+  animation: titleLevitate 4.8s ease-in-out infinite;
+}
+
+@keyframes titleLevitate {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1.025);
+  }
+}
+
+/* Cintilação das estrelas ao redor de MEUS 15 ANOS */
+.animate-sparkle-star {
+  display: inline-block;
+  animation: sparkleStar 2.6s ease-in-out infinite;
+}
+
+@keyframes sparkleStar {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.35) rotate(18deg);
+    text-shadow: 0 0 12px #fde047;
+  }
+}
+
 /* Botões mágicos com efeito de luz deslizante (shimmer) e resposta tátil */
 .btn-royal-gold {
   position: relative;

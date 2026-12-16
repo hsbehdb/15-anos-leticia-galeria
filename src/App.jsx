@@ -307,7 +307,7 @@ function MainPlatform() {
       <header className="lg:hidden relative text-white overflow-hidden shadow-[0_12px_35px_rgba(33,13,61,0.35)] rounded-b-[32px]">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
 
-        <div className="relative z-10 px-4 pt-5 pb-5 space-y-3.5">
+        <div className="relative z-10 px-4 pt-5 pb-5 space-y-4">
           {!loading && !user ? (
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2.5">
@@ -374,15 +374,13 @@ function MainPlatform() {
             )
           )}
 
-          <div className="pt-1">
+          {/* Título animado MEUS 15 ANOS — LETÍCIA (sem texto longo abaixo) */}
+          <div className="py-1">
             <EventTitleLogo />
-            <p className="text-center font-display text-[12px] sm:text-xs text-purple-100/95 italic leading-relaxed mt-2.5 px-2 drop-shadow">
-              “Prepare-se para entrar em um mundo de magia! Compartilhe os momentos especiais desta noite e faça parte das lembranças inesquecíveis dos 15 anos da Letícia.”
-            </p>
           </div>
 
-          {/* Filtros Fotos / Vídeos elegantes */}
-          <div className="flex items-center justify-center gap-3 pt-1">
+          {/* Filtros Fotos / Vídeos */}
+          <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => setMediaFilter(mediaFilter === 'photo' ? 'all' : 'photo')}
               className={`flex-1 max-w-[145px] py-2.5 px-4 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 btn-magic-shimmer ${
@@ -432,7 +430,7 @@ function MainPlatform() {
       </header>
 
       {/* =====================================================================
-          PAINEL ESQUERDO DESKTOP (lg+) — LUXO REAL & GLASSMORPHISM
+          PAINEL ESQUERDO DESKTOP (lg+)
       ====================================================================== */}
       <aside className="hidden lg:flex lg:w-[350px] xl:w-[390px] lg:h-screen lg:sticky lg:top-0 relative text-white flex-col justify-between p-6 overflow-y-auto shrink-0 shadow-[10px_0_40px_rgba(33,13,61,0.22)]">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
@@ -546,12 +544,9 @@ function MainPlatform() {
           )}
         </div>
 
-        {/* Centro do painel esquerdo */}
-        <div className="relative z-10 my-auto py-5 space-y-4 text-center">
+        {/* Centro do painel esquerdo: Título animado MEUS 15 ANOS — LETÍCIA (sem texto longo abaixo) */}
+        <div className="relative z-10 my-auto py-8 space-y-6 text-center">
           <EventTitleLogo />
-          <p className="font-display italic text-sm text-purple-50/95 leading-relaxed drop-shadow px-1">
-            “Prepare-se para entrar em um mundo de magia! Venha viver comigo essa noite especial, onde sonhos se encontram, luzes brilham e momentos transformam em lembranças inesquecíveis. Sua presença tornará esse conto de fadas ainda mais especial!”
-          </p>
 
           <div>
             <button
@@ -597,7 +592,6 @@ function MainPlatform() {
           ÁREA PRINCIPAL DIREITA — GALERIA COLETIVA PEROLADA EM TEMPO REAL
       ====================================================================== */}
       <main className="flex-1 min-h-screen flex flex-col min-w-0">
-        {/* Barra superior de vidro fosco */}
         <div className="sticky top-0 z-20 bg-white/75 backdrop-blur-xl border-b border-purple-200/50 px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0 shadow-[0_0_8px_#10b981]" />
@@ -696,7 +690,6 @@ function MainPlatform() {
                       )}
                     </div>
 
-                    {/* Rodapé elegante do card: sem pílulas cinzas */}
                     {isAdmin ? (
                       <div className="space-y-1.5">
                         <p className="text-[11px] font-bold text-purple-950/85 text-center truncate px-2">

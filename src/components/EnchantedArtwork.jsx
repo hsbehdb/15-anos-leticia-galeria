@@ -69,7 +69,6 @@ export function EnchantedBackground({ compact = false, customCover = '' }) {
             </linearGradient>
           </defs>
 
-          {/* Castelo encantado ao fundo */}
           <g opacity="0.6" fill="url(#castleGrad)">
             <path d="M244 565 L244 430 L258 390 L272 430 L272 565 Z" />
             <path d="M278 565 L278 365 L298 308 L318 365 L318 565 Z" />
@@ -81,7 +80,6 @@ export function EnchantedBackground({ compact = false, customCover = '' }) {
             <circle cx="338" cy="432" r="2.5" fill="#fde047" />
           </g>
 
-          {/* Reflexos dourados no lago */}
           <g opacity="0.5">
             <ellipse cx="280" cy="645" rx="95" ry="6" fill="#f59e0b" />
             <ellipse cx="258" cy="676" rx="72" ry="4" fill="#fde047" />
@@ -89,7 +87,6 @@ export function EnchantedBackground({ compact = false, customCover = '' }) {
             <ellipse cx="242" cy="748" rx="62" ry="3" fill="#fde047" />
           </g>
 
-          {/* Lanternas flutuantes animadas */}
           <g className="animate-float-slow">
             {[
               { x: 64, y: 180, r: 23 },
@@ -138,28 +135,53 @@ export function EnchantedBackground({ compact = false, customCover = '' }) {
 
 export function EventTitleLogo({ compact = false }) {
   return (
-    <div className="text-center select-none">
+    <div className="relative text-center select-none animate-title-levitate py-1">
+      {/* Aura dourada suave atrás do nome */}
       {!compact && (
-        <div className="flex items-center justify-center gap-2 mb-1.5 text-amber-300/90">
-          <span className="h-[1px] w-8 bg-gradient-to-r from-transparent to-amber-300/80" />
-          <Crown className="w-4 h-4 text-amber-300 drop-shadow-[0_0_8px_rgba(253,224,71,0.7)]" />
-          <span className="h-[1px] w-8 bg-gradient-to-l from-transparent to-amber-300/80" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-6 top-1/2 -translate-y-1/2 h-20 rounded-full bg-amber-400/20 blur-2xl pointer-events-none animate-pulse"
+        />
+      )}
+
+      {!compact && (
+        <div className="relative flex items-center justify-center gap-2.5 mb-2 text-amber-300/95">
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent via-amber-300/70 to-amber-300" />
+          <Crown className="w-5 h-5 text-amber-300 drop-shadow-[0_0_12px_rgba(253,224,71,0.9)] animate-bounce" />
+          <span className="h-[1px] w-10 bg-gradient-to-l from-transparent via-amber-300/70 to-amber-300" />
         </div>
       )}
+
       <p
-        className={`font-serif tracking-[0.24em] text-amber-100/95 uppercase drop-shadow ${
-          compact ? 'text-[9px] sm:text-[10px]' : 'text-[11px] sm:text-xs'
+        className={`relative font-serif tracking-[0.26em] text-amber-100 uppercase drop-shadow flex items-center justify-center gap-2 ${
+          compact ? 'text-[9px] sm:text-[10px]' : 'text-xs sm:text-sm'
         }`}
       >
-        ✦ MEUS 15 ANOS ✦
+        <span className="text-amber-300 animate-sparkle-star">✦</span>
+        <span>MEUS 15 ANOS</span>
+        <span
+          className="text-amber-300 animate-sparkle-star"
+          style={{ animationDelay: '1.3s' }}
+        >
+          ✦
+        </span>
       </p>
+
       <h1
-        className={`font-serif font-black tracking-wide gold-foil-text leading-none mt-1 ${
-          compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-5xl'
+        className={`relative font-serif font-black tracking-wider gold-foil-animated leading-none mt-1.5 ${
+          compact ? 'text-2xl sm:text-3xl' : 'text-4xl sm:text-6xl'
         }`}
       >
         LETÍCIA
       </h1>
+
+      {!compact && (
+        <div className="relative mt-2.5 flex items-center justify-center gap-1.5">
+          <span className="h-[1px] w-12 bg-gradient-to-r from-transparent to-amber-300/60" />
+          <span className="w-1.5 h-1.5 rotate-45 bg-amber-300 shadow-[0_0_8px_#fde047]" />
+          <span className="h-[1px] w-12 bg-gradient-to-l from-transparent to-amber-300/60" />
+        </div>
+      )}
     </div>
   );
 }
