@@ -21,6 +21,8 @@ import {
   Pause,
   Archive,
   Clock,
+  AlertTriangle,
+  Database,
 } from 'lucide-react';
 import {
   doc,
@@ -35,10 +37,15 @@ import QRCode from 'qrcode';
 import JSZip from 'jszip';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
-import { formatBytes, getThumbnailUrl, normalizeInstagramHandle } from '../utils/mediaUtils';
+import { formatBytes, normalizeInstagramHandle } from '../utils/mediaUtils';
+import { MediaThumb } from './MediaThumb';
 
 export function AdminPanel({
   publications,
+  totalPubCount,
+  hasMorePubs,
+  onLoadAllPubs,
+  loadingAllPubs,
   usersList,
   adminLogs,
   eventSettings,
@@ -54,6 +61,7 @@ export function AdminPanel({
   const [userSearch, setUserSearch] = useState('');
   const [confirmDeletePub, setConfirmDeletePub] = useState(null);
   const [busyAction, setBusyAction] = useState(false);
+  const [exportProgress, setExportProgress] = useState('');
   const [toast, setToast] = useState('');
 
   const [qrPngUrl, setQrPngUrl] = useState('');
@@ -70,8 +78,8 @@ export function AdminPanel({
     slideshowInterval: eventSettings?.slideshowInterval || 6,
     slideshowMode: eventSettings?.slideshowMode || 'alternating',
     instagramProfile: eventSettings?.instagramProfile || 'leticia15anos',
-    maxVideoSizeMB: eventSettings?.maxVideoSizeMB || 50,
-    maxVideoDurationSec: eventSettings?.maxVideoDurationSec || 45,
+    maxVideoSizeMB: eventSettings?.maxVideoSizeMB || 25,
+    maxVideoDurationSec: eventSettings?.maxVideoDurationSec || 20,
   });
 
   useEffect(() => {
@@ -109,8 +117,10 @@ export function AdminPanel({
     }
   };
 
-  const totalPhotos = publications.filter((p) => p.mediaType === 'photo').length;
-  const totalVideos = publications.filter((p) => p.mediaType === 'video').length;
+  const allPhotos = publications.filter((p) => p.mediaType === 'photo');
+  const allVideos = publications.filter((p) => p.mediaType === 'video');
+  const totalPhotos = allPhotos.length;
+  const totalVideos = allVideos.length;
   const totalBytes = publications.reduce((acc, p) => acc + (p.fileSize || 0), 0);
   const cleanIgHandle = normalizeInstagramHandle(settingsForm.instagramProfile);
 
@@ -174,11 +184,7 @@ export function AdminPanel({
       await logAdminAction(
         `${nextStatus === 'blocked' ? 'Bloqueou' : 'Desbloqueou'} usuário ${guest.nome || guest.email}`
       );
-      showToast(
-        nextStatus === 'blocked'
-          ? `Conta bloqueada.`
-          : `Conta reativada.`
-      );
+      showToast(nextStatus === 'blocked' ? 'Conta bloqueada.' : 'Conta reativada.');
     } catch {
       showToast('Erro ao atualizar usuário.');
     }
@@ -202,6 +208,8 @@ export function AdminPanel({
       const sanitizedPayload = {
         ...settingsForm,
         instagramProfile: normalizeInstagramHandle(settingsForm.instagramProfile),
+        maxVideoSizeMB: Math.max(5, Math.min(100, Number(settingsForm.maxVideoSizeMB) || 25)),
+        maxVideoDurationSec: Math.max(5, Math.min(60, Number(settingsForm.maxVideoDurationSec) || 20)),
       };
       setSettingsForm(sanitizedPayload);
       await setDoc(doc(db, 'event_settings', 'main'), sanitizedPayload, { merge: true });
@@ -225,43 +233,62 @@ export function AdminPanel({
     }
   };
 
-  const handleDownloadZip = async (subset = publications, label = 'todas-lembrancas') => {
-    if (subset.length === 0) {
-      showToast('Nenhuma publicação disponível para exportar.');
+  /**
+   * Exporta em lotes para não estourar a memória RAM do navegador com 1.000 fotos / 200 vídeos.
+   */
+  const handleDownloadZipBatch = async (subset, label, startIdx = 0, endIdx = subset.length) => {
+    const slice = subset.slice(startIdx, endIdx);
+    if (slice.length === 0) {
+      showToast('Nenhuma publicação disponível neste lote.');
       return;
     }
+
     try {
       setBusyAction(true);
-      showToast(`Preparando ZIP com ${subset.length} arquivos...`);
       const zip = new JSZip();
 
-      for (let i = 0; i < subset.length; i++) {
-        const item = subset[i];
+      for (let i = 0; i < slice.length; i++) {
+        const item = slice[i];
+        setExportProgress(`Baixando ${i + 1} de ${slice.length}...`);
         try {
           const resp = await fetch(item.mediaUrl);
           const blob = await resp.blob();
           const ext = item.mediaType === 'video' ? 'mp4' : 'jpg';
           const safeAuthor = (item.userName || 'convidado').replace(/[^a-zA-Z0-9_-]/g, '_');
-          zip.file(`${String(i + 1).padStart(3, '0')}_${safeAuthor}.${ext}`, blob);
+          const fileNum = String(startIdx + i + 1).padStart(4, '0');
+          zip.file(`${fileNum}_${safeAuthor}.${ext}`, blob);
         } catch {
           // Pula item caso ocorra falha pontual
         }
       }
 
+      setExportProgress('Compactando arquivo ZIP...');
       const content = await zip.generateAsync({ type: 'blob' });
       const url = URL.createObjectURL(content);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `15-anos-leticia-${label}.zip`;
+      a.download = `15-anos-leticia-${label}-${startIdx + 1}-a-${startIdx + slice.length}.zip`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Download do ZIP iniciado!');
+      showToast(`Lote ${label} baixado (${slice.length} arquivos)!`);
     } catch {
-      showToast('Erro ao gerar arquivo ZIP.');
+      showToast('Erro ao gerar ZIP. Tente um lote menor.');
     } finally {
       setBusyAction(false);
+      setExportProgress('');
     }
   };
+
+  const buildBatches = (items, size) => {
+    const batches = [];
+    for (let i = 0; i < items.length; i += size) {
+      batches.push({ start: i, end: Math.min(i + size, items.length) });
+    }
+    return batches;
+  };
+
+  const photoBatches = buildBatches(allPhotos, 100);
+  const videoBatches = buildBatches(allVideos, 20);
 
   const handlePrintTableCard = () => {
     const win = window.open('', '_blank');
@@ -406,6 +433,28 @@ export function AdminPanel({
       )}
 
       <main className="max-w-7xl mx-auto p-4 sm:p-8 space-y-6">
+        {hasMorePubs && (
+          <div className="bg-amber-50 border border-amber-300/60 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-amber-950">
+            <div className="flex items-center gap-2">
+              <Database className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>
+                Para economizar leituras no banco, o painel carregou as <strong>{publications.length}</strong> mais recentes
+                {typeof totalPubCount === 'number' && totalPubCount > publications.length
+                  ? ` de ${totalPubCount} no total`
+                  : ''}.
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={loadingAllPubs}
+              onClick={onLoadAllPubs}
+              className="px-4 py-2 rounded-full bg-amber-400 hover:bg-amber-500 text-purple-950 font-bold text-xs transition shrink-0 disabled:opacity-60"
+            >
+              {loadingAllPubs ? 'Carregando...' : 'Carregar todas as publicações'}
+            </button>
+          </div>
+        )}
+
         {activeTab === 'dashboard' && (
           <div className="space-y-6">
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
@@ -414,19 +463,21 @@ export function AdminPanel({
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{usersList.length}</p>
               </div>
               <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
-                <p className="text-[11px] font-semibold text-pink-600 uppercase">Fotos Enviadas</p>
+                <p className="text-[11px] font-semibold text-pink-600 uppercase">Fotos (carregadas)</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{totalPhotos}</p>
               </div>
               <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
-                <p className="text-[11px] font-semibold text-amber-600 uppercase">Vídeos Enviados</p>
+                <p className="text-[11px] font-semibold text-amber-600 uppercase">Vídeos (carregados)</p>
                 <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{totalVideos}</p>
               </div>
               <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100">
                 <p className="text-[11px] font-semibold text-indigo-600 uppercase">Total Registros</p>
-                <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">{publications.length}</p>
+                <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
+                  {typeof totalPubCount === 'number' ? totalPubCount : publications.length}
+                </p>
               </div>
               <div className="bg-white/90 backdrop-blur-sm p-4 sm:p-5 rounded-3xl shadow-sm border border-purple-100 col-span-2 lg:col-span-1">
-                <p className="text-[11px] font-semibold text-emerald-600 uppercase">Armazenamento</p>
+                <p className="text-[11px] font-semibold text-emerald-600 uppercase">Armazenamento*</p>
                 <p className="text-2xl font-extrabold text-slate-900 mt-1">{formatBytes(totalBytes)}</p>
               </div>
             </div>
@@ -460,11 +511,10 @@ export function AdminPanel({
                   )}
                 </button>
                 <button
-                  onClick={() => handleDownloadZip(publications, 'completo')}
-                  disabled={busyAction}
+                  onClick={() => setActiveTab('export')}
                   className="flex-1 sm:flex-initial justify-center px-5 py-2.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 btn-magic-shimmer"
                 >
-                  <Download className="w-4 h-4" /> Baixar ZIP
+                  <Archive className="w-4 h-4" /> Ir para Exportação ZIP
                 </button>
               </div>
             </div>
@@ -479,15 +529,7 @@ export function AdminPanel({
                 <div className="columns-2 sm:columns-3 md:columns-5 gap-3 space-y-3">
                   {publications.slice(0, 10).map((item) => (
                     <div key={item.id} className="break-inside-avoid rounded-2xl overflow-hidden relative shadow-sm border border-purple-100">
-                      {item.mediaType === 'video' ? (
-                        <video src={item.mediaUrl} className="w-full h-auto block" />
-                      ) : (
-                        <img
-                          src={getThumbnailUrl(item.mediaUrl, 'photo')}
-                          alt={item.userName}
-                          className="w-full h-auto block"
-                        />
-                      )}
+                      <MediaThumb item={item} playButtonSize="sm" />
                       <span className="block px-2.5 py-1.5 bg-purple-950/90 text-white text-[11px] truncate text-center font-medium">
                         {item.userName}
                       </span>
@@ -559,20 +601,7 @@ export function AdminPanel({
                   className="break-inside-avoid bg-white/95 rounded-3xl p-4 shadow-sm border border-purple-100 flex flex-col gap-3"
                 >
                   <div className="relative rounded-2xl overflow-hidden">
-                    {pub.mediaType === 'video' ? (
-                      <video
-                        src={pub.mediaUrl}
-                        controls
-                        playsInline
-                        className="w-full h-auto block rounded-2xl"
-                      />
-                    ) : (
-                      <img
-                        src={getThumbnailUrl(pub.mediaUrl, 'photo')}
-                        alt={pub.userName}
-                        className="w-full h-auto block rounded-2xl"
-                      />
-                    )}
+                    <MediaThumb item={pub} className="w-full h-auto block rounded-2xl" />
                     <span
                       className={`absolute top-2.5 left-2.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase shadow ${
                         pub.status === 'approved'
@@ -598,6 +627,7 @@ export function AdminPanel({
                       {pub.createdAt?.toDate
                         ? pub.createdAt.toDate().toLocaleString('pt-BR')
                         : 'Agora mesmo'}
+                      {pub.fileSize ? ` • ${formatBytes(pub.fileSize)}` : ''}
                     </p>
                   </div>
 
@@ -667,7 +697,7 @@ export function AdminPanel({
                     <th className="py-3 px-3">Nome Completo</th>
                     <th className="py-3 px-3">E-mail</th>
                     <th className="py-3 px-3">Perfil</th>
-                    <th className="py-3 px-3">Publicações</th>
+                    <th className="py-3 px-3">Publicações (carregadas)</th>
                     <th className="py-3 px-3">Status</th>
                     <th className="py-3 px-3 text-right">Ações</th>
                   </tr>
@@ -759,7 +789,7 @@ export function AdminPanel({
             className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-6 max-w-3xl"
           >
             <h2 className="font-bold text-lg text-purple-950">
-              Configurações do Telão, Instagram e Encerramento
+              Configurações do Telão, Limites de Vídeo e Instagram
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -776,7 +806,7 @@ export function AdminPanel({
                 >
                   <option value="alternating">Alternando Fotos e Vídeos (Recomendado)</option>
                   <option value="fullscreen">Apresentação em Tela Cheia</option>
-                  <option value="mosaic">Mural em Mosaico (Várias fotos juntas)</option>
+                  <option value="mosaic">Mural em Mosaico (Econômico — capas dos vídeos)</option>
                 </select>
               </div>
 
@@ -793,6 +823,44 @@ export function AdminPanel({
                     setSettingsForm({
                       ...settingsForm,
                       slideshowInterval: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  Duração Máxima de Vídeo (segundos)
+                </label>
+                <input
+                  type="number"
+                  min={5}
+                  max={60}
+                  value={settingsForm.maxVideoDurationSec}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      maxVideoDurationSec: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">
+                  Tamanho Máximo de Vídeo (MB)
+                </label>
+                <input
+                  type="number"
+                  min={5}
+                  max={100}
+                  value={settingsForm.maxVideoSizeMB}
+                  onChange={(e) =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      maxVideoSizeMB: Number(e.target.value),
                     })
                   }
                   className="w-full px-4 py-2.5 rounded-2xl border border-slate-200 bg-slate-50"
@@ -874,7 +942,7 @@ export function AdminPanel({
                     Manter galeria disponível para visualização após o aniversário
                   </p>
                   <p className="text-xs text-slate-500">
-                    Permite que os convidados revejam e baixem as recordações depois da festa.
+                    Permite que os convidados revejam as recordações depois da festa.
                   </p>
                 </div>
                 <input
@@ -927,17 +995,7 @@ export function AdminPanel({
                   key={pub.id}
                   className="break-inside-avoid rounded-2xl border border-purple-100 overflow-hidden bg-white shadow-sm flex flex-col"
                 >
-                  <div>
-                    {pub.mediaType === 'video' ? (
-                      <video src={pub.mediaUrl} className="w-full h-auto block" />
-                    ) : (
-                      <img
-                        src={getThumbnailUrl(pub.mediaUrl, 'photo')}
-                        alt={pub.userName}
-                        className="w-full h-auto block"
-                      />
-                    )}
-                  </div>
+                  <MediaThumb item={pub} playButtonSize="sm" />
                   <div className="p-3 space-y-2">
                     <p className="text-xs font-bold text-slate-800 truncate">{pub.userName}</p>
                     <button
@@ -1039,35 +1097,73 @@ export function AdminPanel({
 
         {activeTab === 'export' && (
           <div className="space-y-6">
-            <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
-              <h2 className="font-bold text-lg text-purple-950">
-                Download Completo & Exportação Pós-Festa
-              </h2>
-              <p className="text-sm text-slate-600">
-                Baixe todas as fotos e vídeos originais enviados pelos convidados organizados em um arquivo ZIP.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  onClick={() => handleDownloadZip(publications, 'completo')}
-                  disabled={busyAction}
-                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm flex items-center gap-2 btn-magic-shimmer disabled:opacity-60"
-                >
-                  <Archive className="w-4 h-4" />
-                  Baixar Tudo em ZIP ({publications.length} arquivos)
-                </button>
-                <button
-                  onClick={() =>
-                    handleDownloadZip(
-                      publications.filter((p) => p.mediaType === 'photo'),
-                      'somente-fotos'
-                    )
-                  }
-                  disabled={busyAction}
-                  className="w-full sm:w-auto justify-center px-5 py-3 rounded-full bg-pink-600 hover:bg-pink-700 text-white font-bold text-sm flex items-center gap-2 btn-magic-shimmer disabled:opacity-60"
-                >
-                  <Download className="w-4 h-4" />
-                  Baixar Somente Fotos ({totalPhotos})
-                </button>
+            <div className="bg-amber-50 border border-amber-300/70 p-4 rounded-2xl flex items-start gap-3 text-xs sm:text-sm text-amber-950">
+              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold">Faça o backup completo apenas após o fim da festa</p>
+                <p>
+                  Baixar centenas de arquivos consome largura de banda do Cloudinary. Para não travar a memória do navegador, a exportação agora é dividida em <strong>lotes de até 100 fotos</strong> e <strong>20 vídeos</strong> por ZIP.
+                </p>
+              </div>
+            </div>
+
+            {exportProgress && (
+              <div className="bg-purple-950 text-amber-200 px-5 py-3 rounded-2xl text-sm font-semibold animate-pulse">
+                {exportProgress}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
+                <h2 className="font-bold text-lg text-purple-950">
+                  Fotos em Lotes ({totalPhotos} carregadas)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Cada ZIP reúne até 100 fotos originais para manter o download leve e estável.
+                </p>
+                {photoBatches.length === 0 ? (
+                  <p className="text-sm text-slate-500">Nenhuma foto carregada.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2.5">
+                    {photoBatches.map((b, idx) => (
+                      <button
+                        key={idx}
+                        disabled={busyAction}
+                        onClick={() => handleDownloadZipBatch(allPhotos, 'fotos', b.start, b.end)}
+                        className="px-4 py-2.5 rounded-full bg-pink-600 hover:bg-pink-700 text-white font-bold text-xs flex items-center gap-1.5 transition disabled:opacity-60"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Fotos {b.start + 1} a {b.end}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white/95 p-5 sm:p-6 rounded-3xl shadow-sm border border-purple-100 space-y-4">
+                <h2 className="font-bold text-lg text-purple-950">
+                  Vídeos em Lotes ({totalVideos} carregados)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Cada ZIP reúne até 20 vídeos por vez para evitar travamento de memória no computador.
+                </p>
+                {videoBatches.length === 0 ? (
+                  <p className="text-sm text-slate-500">Nenhum vídeo carregado.</p>
+                ) : (
+                  <div className="flex flex-wrap gap-2.5">
+                    {videoBatches.map((b, idx) => (
+                      <button
+                        key={idx}
+                        disabled={busyAction}
+                        onClick={() => handleDownloadZipBatch(allVideos, 'videos', b.start, b.end)}
+                        className="px-4 py-2.5 rounded-full bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center gap-1.5 transition disabled:opacity-60"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        Vídeos {b.start + 1} a {b.end}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 

@@ -8,7 +8,6 @@ import {
   ChevronDown,
   ChevronUp,
   X,
-  Play,
   Share2,
   Trash2,
   KeyRound,
@@ -24,19 +23,30 @@ import {
   collection,
   query,
   orderBy,
+  limit,
   onSnapshot,
   doc,
   deleteDoc,
+  getCountFromServer,
 } from 'firebase/firestore';
 import { db, isFirebaseConfigured, isCloudinaryConfigured } from './firebase';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { EnchantedBackground, EventTitleLogo } from './components/EnchantedArtwork';
+import { MediaThumb } from './components/MediaThumb';
 import { AuthModal } from './components/AuthModal';
 import { UploadModal } from './components/UploadModal';
 import { UsernameModal } from './components/UsernameModal';
 import { TelaoMode } from './components/TelaoMode';
 import { AdminPanel } from './components/AdminPanel';
-import { getThumbnailUrl, getDisplayImageUrl, normalizeInstagramHandle } from './utils/mediaUtils';
+import {
+  getDisplayImageUrl,
+  getOptimizedVideoUrl,
+  normalizeInstagramHandle,
+} from './utils/mediaUtils';
+
+const INITIAL_PAGE_SIZE = 36;
+const TELAO_LIMIT = 120;
+const ADMIN_INITIAL_LIMIT = 100;
 
 function MainPlatform() {
   const {
@@ -53,6 +63,11 @@ function MainPlatform() {
   } = useAuth();
 
   const [publications, setPublications] = useState([]);
+  const [totalPubCount, setTotalPubCount] = useState(null);
+  const [displayLimit, setDisplayLimit] = useState(INITIAL_PAGE_SIZE);
+  const [adminLoadAll, setAdminLoadAll] = useState(false);
+  const [loadingAllPubs, setLoadingAllPubs] = useState(false);
+
   const [usersList, setUsersList] = useState([]);
   const [adminLogs, setAdminLogs] = useState([]);
   const [eventSettings, setEventSettings] = useState({
@@ -62,6 +77,8 @@ function MainPlatform() {
     slideshowInterval: 6,
     slideshowMode: 'alternating',
     instagramProfile: 'leticia15anos',
+    maxVideoSizeMB: 25,
+    maxVideoDurationSec: 20,
   });
 
   const [mediaFilter, setMediaFilter] = useState('all');
@@ -79,6 +96,7 @@ function MainPlatform() {
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [editUsernameOpen, setEditUsernameOpen] = useState(false);
   const [lightboxItem, setLightboxItem] = useState(null);
+  const [lightboxRawVideo, setLightboxRawVideo] = useState(false);
   const [showMobileSteps, setShowMobileSteps] = useState(false);
   const [showDesktopSteps, setShowDesktopSteps] = useState(false);
   const [showAdminCodeModal, setShowAdminCodeModal] = useState(false);
@@ -90,12 +108,39 @@ function MainPlatform() {
     setTimeout(() => setToastMsg(''), 3500);
   };
 
+  // Calcula limite ativo conforme tela: mantém baixo na galeria para economizar leituras no Firestore
+  const activeQueryLimit =
+    viewMode === 'telao'
+      ? Math.max(displayLimit, TELAO_LIMIT)
+      : viewMode === 'admin'
+      ? adminLoadAll
+        ? 2500
+        : Math.max(displayLimit, ADMIN_INITIAL_LIMIT)
+      : displayLimit;
+
+  useEffect(() => {
+    setLightboxRawVideo(false);
+  }, [lightboxItem?.id]);
+
+  // Busca contagem total aproximada com custo baixíssimo (~1-2 leituras via aggregation query)
+  useEffect(() => {
+    if (!isFirebaseConfigured || !db) return;
+    getCountFromServer(collection(db, 'publications'))
+      .then((snap) => setTotalPubCount(snap.data().count))
+      .catch(() => {});
+  }, [publications.length]);
+
   useEffect(() => {
     if (!isFirebaseConfigured || !db) return;
 
-    const qPubs = query(collection(db, 'publications'), orderBy('createdAt', 'desc'));
+    const qPubs = query(
+      collection(db, 'publications'),
+      orderBy('createdAt', 'desc'),
+      limit(activeQueryLimit)
+    );
     const unsubPubs = onSnapshot(qPubs, (snap) => {
       setPublications(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      setLoadingAllPubs(false);
     });
 
     const unsubSettings = onSnapshot(doc(db, 'event_settings', 'main'), (snap) => {
@@ -108,16 +153,16 @@ function MainPlatform() {
       unsubPubs();
       unsubSettings();
     };
-  }, []);
+  }, [activeQueryLimit]);
 
   useEffect(() => {
-    if (!isFirebaseConfigured || !db || !isAdmin) return;
+    if (!isFirebaseConfigured || !db || !isAdmin || viewMode !== 'admin') return;
 
     const unsubUsers = onSnapshot(collection(db, 'users'), (snap) => {
       setUsersList(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
 
-    const qLogs = query(collection(db, 'admin_logs'), orderBy('createdAt', 'desc'));
+    const qLogs = query(collection(db, 'admin_logs'), orderBy('createdAt', 'desc'), limit(50));
     const unsubLogs = onSnapshot(qLogs, (snap) => {
       setAdminLogs(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
@@ -126,7 +171,7 @@ function MainPlatform() {
       unsubUsers();
       unsubLogs();
     };
-  }, [isAdmin]);
+  }, [isAdmin, viewMode]);
 
   if (!isFirebaseConfigured || !isCloudinaryConfigured) {
     return (
@@ -156,7 +201,7 @@ function MainPlatform() {
                 <AlertTriangle className="w-5 h-5 text-amber-300 shrink-0" />
               )}
               <span>
-                <strong>Cloudinary (Fotos/Vídeos 100% Grátis):</strong>{' '}
+                <strong>Cloudinary (Fotos/Vídeos):</strong>{' '}
                 {isCloudinaryConfigured ? 'Conectado!' : 'Faltam variáveis VITE_CLOUDINARY_*'}
               </span>
             </p>
@@ -223,7 +268,9 @@ function MainPlatform() {
 
       if (navigator.share && navigator.canShare) {
         const shareSourceUrl =
-          pub.mediaType === 'photo' ? getDisplayImageUrl(pub.mediaUrl) : pub.mediaUrl;
+          pub.mediaType === 'photo'
+            ? getDisplayImageUrl(pub.mediaUrl)
+            : getOptimizedVideoUrl(pub.mediaUrl, 720);
         const response = await fetch(shareSourceUrl);
         const blob = await response.blob();
         const ext = pub.mediaType === 'video' ? 'mp4' : 'jpg';
@@ -277,10 +324,22 @@ function MainPlatform() {
     );
   }
 
+  const hasMorePubs =
+    typeof totalPubCount === 'number'
+      ? totalPubCount > publications.length
+      : publications.length >= activeQueryLimit;
+
   if (viewMode === 'admin' && isAdmin) {
     return (
       <AdminPanel
         publications={publications}
+        totalPubCount={totalPubCount}
+        hasMorePubs={hasMorePubs}
+        loadingAllPubs={loadingAllPubs}
+        onLoadAllPubs={() => {
+          setLoadingAllPubs(true);
+          setAdminLoadAll(true);
+        }}
         usersList={usersList}
         adminLogs={adminLogs}
         eventSettings={eventSettings}
@@ -299,11 +358,16 @@ function MainPlatform() {
     return true;
   });
 
+  const activeLightboxVideoUrl =
+    lightboxItem?.mediaType === 'video'
+      ? lightboxRawVideo
+        ? lightboxItem.mediaUrl
+        : getOptimizedVideoUrl(lightboxItem.mediaUrl, 720)
+      : '';
+
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-[#fcf9ff] via-[#f6efff] to-[#fef8f2] text-slate-900 overflow-x-hidden">
-      {/* =====================================================================
-          CABEÇALHO MOBILE COMPACTO E ENCANTADO (< 1024px)
-      ====================================================================== */}
+      {/* CABEÇALHO MOBILE COMPACTO E ENCANTADO (< 1024px) */}
       <header className="lg:hidden relative text-white overflow-hidden shadow-[0_12px_35px_rgba(33,13,61,0.35)] rounded-b-[32px]">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
 
@@ -374,12 +438,10 @@ function MainPlatform() {
             )
           )}
 
-          {/* Título animado MEUS 15 ANOS — LETÍCIA (sem texto longo abaixo) */}
           <div className="py-1">
             <EventTitleLogo />
           </div>
 
-          {/* Filtros Fotos / Vídeos */}
           <div className="flex items-center justify-center gap-3">
             <button
               onClick={() => setMediaFilter(mediaFilter === 'photo' ? 'all' : 'photo')}
@@ -429,9 +491,7 @@ function MainPlatform() {
         </div>
       </header>
 
-      {/* =====================================================================
-          PAINEL ESQUERDO DESKTOP (lg+)
-      ====================================================================== */}
+      {/* PAINEL ESQUERDO DESKTOP (lg+) */}
       <aside className="hidden lg:flex lg:w-[350px] xl:w-[390px] lg:h-screen lg:sticky lg:top-0 relative text-white flex-col justify-between p-6 overflow-y-auto shrink-0 shadow-[10px_0_40px_rgba(33,13,61,0.22)]">
         <EnchantedBackground customCover={eventSettings?.eventCover} />
 
@@ -544,7 +604,6 @@ function MainPlatform() {
           )}
         </div>
 
-        {/* Centro do painel esquerdo: Título animado MEUS 15 ANOS — LETÍCIA (sem texto longo abaixo) */}
         <div className="relative z-10 my-auto py-8 space-y-6 text-center">
           <EventTitleLogo />
 
@@ -573,7 +632,6 @@ function MainPlatform() {
           </div>
         </div>
 
-        {/* Botão "+" luminoso */}
         <div className="relative z-10 flex flex-col items-center gap-2 pt-2">
           <button
             onClick={handleOpenUpload}
@@ -588,17 +646,18 @@ function MainPlatform() {
         </div>
       </aside>
 
-      {/* =====================================================================
-          ÁREA PRINCIPAL DIREITA — GALERIA COLETIVA PEROLADA EM TEMPO REAL
-      ====================================================================== */}
+      {/* GALERIA COLETIVA PEROLADA EM TEMPO REAL */}
       <main className="flex-1 min-h-screen flex flex-col min-w-0">
         <div className="sticky top-0 z-20 bg-white/75 backdrop-blur-xl border-b border-purple-200/50 px-3.5 sm:px-8 py-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0 shadow-[0_0_8px_#10b981]" />
             <span className="text-xs sm:text-sm font-bold text-purple-950 truncate">
-              {mediaFilter === 'all' && `Galeria ao Vivo (${galleryItems.length})`}
-              {mediaFilter === 'photo' && `Fotos da Festa (${galleryItems.length})`}
-              {mediaFilter === 'video' && `Vídeos da Festa (${galleryItems.length})`}
+              {mediaFilter === 'all' &&
+                `Galeria ao Vivo (${
+                  typeof totalPubCount === 'number' ? totalPubCount : galleryItems.length
+                })`}
+              {mediaFilter === 'photo' && `Fotos carregadas (${galleryItems.length})`}
+              {mediaFilter === 'video' && `Vídeos carregados (${galleryItems.length})`}
             </span>
             {mediaFilter !== 'all' && (
               <button
@@ -619,117 +678,132 @@ function MainPlatform() {
           </button>
         </div>
 
-        <div className="flex-1 p-3.5 sm:p-8 pb-28 lg:pb-10">
+        <div className="flex-1 p-3.5 sm:p-8 pb-28 lg:pb-10 space-y-6">
           {galleryItems.length === 0 ? (
             <div className="max-w-md mx-auto text-center py-16 px-6 bg-white/80 backdrop-blur-md rounded-[32px] border border-purple-200/60 shadow-xl space-y-4 animate-fade-in">
               <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-purple-100 via-pink-100 to-amber-100 text-purple-700 flex items-center justify-center mx-auto animate-float-slow shadow-inner">
                 <Sparkles className="w-8 h-8 text-amber-500" />
               </div>
               <h2 className="font-serif text-xl font-bold text-purple-950">
-                A galeria mágica está pronta!
+                {hasMorePubs && mediaFilter !== 'all'
+                  ? 'Nenhum item nos registros mais recentes'
+                  : 'A galeria mágica está pronta!'}
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Ainda não há {mediaFilter === 'video' ? 'vídeos' : 'publicações'} nesta seção. Seja o primeiro convidado a registrar um momento especial da Letícia!
+                {hasMorePubs && mediaFilter !== 'all'
+                  ? 'Toque no botão abaixo para carregar publicações mais antigas.'
+                  : `Ainda não há ${
+                      mediaFilter === 'video' ? 'vídeos' : 'publicações'
+                    } nesta seção. Seja o primeiro convidado a registrar um momento especial da Letícia!`}
               </p>
-              <button
-                onClick={handleOpenUpload}
-                className="px-7 py-3.5 rounded-full btn-royal-gold font-bold text-sm shadow-lg"
-              >
-                + Publicar Primeira Lembrança
-              </button>
+              {hasMorePubs && mediaFilter !== 'all' ? (
+                <button
+                  onClick={() => setDisplayLimit((prev) => prev + INITIAL_PAGE_SIZE)}
+                  className="px-7 py-3.5 rounded-full btn-royal-gold font-bold text-sm shadow-lg"
+                >
+                  Carregar mais antigas (+{INITIAL_PAGE_SIZE})
+                </button>
+              ) : (
+                <button
+                  onClick={handleOpenUpload}
+                  className="px-7 py-3.5 rounded-full btn-royal-gold font-bold text-sm shadow-lg"
+                >
+                  + Publicar Primeira Lembrança
+                </button>
+              )}
             </div>
           ) : (
-            <div className="columns-2 sm:columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-6 space-y-3.5 sm:space-y-6 max-w-6xl mx-auto">
-              {galleryItems.map((item) => {
-                const isOwner = user && item.userId === user.uid;
-                return (
-                  <article
-                    key={item.id}
-                    className="break-inside-avoid flex flex-col gap-2.5 animate-fade-in group"
-                  >
-                    <div
-                      onClick={() => setLightboxItem(item)}
-                      className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden bg-white shadow-[0_10px_28px_-10px_rgba(88,28,135,0.2)] group-hover:shadow-[0_18px_38px_-10px_rgba(168,85,247,0.34)] border-2 border-white group-hover:border-amber-300/80 cursor-pointer transition-all duration-300"
+            <>
+              <div className="columns-2 sm:columns-2 md:columns-3 xl:columns-4 gap-3.5 sm:gap-6 space-y-3.5 sm:space-y-6 max-w-6xl mx-auto">
+                {galleryItems.map((item) => {
+                  const isOwner = user && item.userId === user.uid;
+                  return (
+                    <article
+                      key={item.id}
+                      className="break-inside-avoid flex flex-col gap-2.5 animate-fade-in group"
                     >
-                      {item.mediaType === 'video' ? (
-                        <>
-                          <video
-                            src={item.mediaUrl}
-                            muted
-                            playsInline
-                            preload="metadata"
-                            className="w-full h-auto block group-hover:scale-[1.03] transition duration-500"
-                          />
-                          <div className="absolute inset-0 bg-purple-950/15 flex items-center justify-center pointer-events-none">
-                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white/95 text-purple-950 flex items-center justify-center shadow-lg group-hover:scale-110 transition">
-                              <Play className="w-5 h-5 fill-current ml-0.5" />
-                            </div>
-                          </div>
-                        </>
-                      ) : (
-                        <img
-                          src={getThumbnailUrl(item.mediaUrl, 'photo')}
-                          alt={item.caption || item.userName}
-                          loading="lazy"
+                      <div
+                        onClick={() => setLightboxItem(item)}
+                        className="relative rounded-[22px] sm:rounded-[28px] overflow-hidden bg-white shadow-[0_10px_28px_-10px_rgba(88,28,135,0.2)] group-hover:shadow-[0_18px_38px_-10px_rgba(168,85,247,0.34)] border-2 border-white group-hover:border-amber-300/80 cursor-pointer transition-all duration-300"
+                      >
+                        <MediaThumb
+                          item={item}
                           className="w-full h-auto block group-hover:scale-[1.03] transition duration-500"
                         />
-                      )}
 
-                      {!isAdmin && isOwner && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeletePublication(item);
-                          }}
-                          title="Excluir minha foto"
-                          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-purple-950/75 hover:bg-rose-600 text-white flex items-center justify-center shadow backdrop-blur-sm transition"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      )}
-                    </div>
-
-                    {isAdmin ? (
-                      <div className="space-y-1.5">
-                        <p className="text-[11px] font-bold text-purple-950/85 text-center truncate px-2">
-                          ✦ {item.userName || 'Convidado'}
-                        </p>
-                        <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                        {!isAdmin && isOwner && (
                           <button
                             type="button"
-                            onClick={() => handleShareInstagram(item)}
-                            className="py-2 px-2.5 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm btn-magic-shimmer"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeletePublication(item);
+                            }}
+                            title="Excluir minha foto"
+                            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-purple-950/75 hover:bg-rose-600 text-white flex items-center justify-center shadow backdrop-blur-sm transition"
                           >
-                            <Instagram className="w-3.5 h-3.5" />
-                            <span>Postar</span>
+                            <X className="w-4 h-4" />
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeletePublication(item)}
-                            className="py-2 px-2.5 rounded-full bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Excluir</span>
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="py-2 px-3.5 rounded-2xl bg-white/90 backdrop-blur-sm border border-purple-200/75 shadow-sm text-center">
-                        <p className="text-purple-950 text-xs sm:text-sm font-bold leading-tight truncate">
-                          ✦ {item.userName || 'Convidado'}
-                        </p>
-                        {item.caption && (
-                          <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2 leading-snug">
-                            “{item.caption}”
-                          </p>
                         )}
                       </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
+
+                      {isAdmin ? (
+                        <div className="space-y-1.5">
+                          <p className="text-[11px] font-bold text-purple-950/85 text-center truncate px-2">
+                            ✦ {item.userName || 'Convidado'}
+                          </p>
+                          <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleShareInstagram(item)}
+                              className="py-2 px-2.5 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-sm btn-magic-shimmer"
+                            >
+                              <Instagram className="w-3.5 h-3.5" />
+                              <span>Postar</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeletePublication(item)}
+                              className="py-2 px-2.5 rounded-full bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white font-bold text-xs flex items-center justify-center gap-1 transition"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Excluir</span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="py-2 px-3.5 rounded-2xl bg-white/90 backdrop-blur-sm border border-purple-200/75 shadow-sm text-center">
+                          <p className="text-purple-950 text-xs sm:text-sm font-bold leading-tight truncate">
+                            ✦ {item.userName || 'Convidado'}
+                          </p>
+                          {item.caption && (
+                            <p className="text-[11px] text-slate-600 mt-0.5 line-clamp-2 leading-snug">
+                              “{item.caption}”
+                            </p>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+
+              {hasMorePubs && (
+                <div className="text-center pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setDisplayLimit((prev) => prev + INITIAL_PAGE_SIZE)}
+                    className="px-7 py-3 rounded-full bg-purple-950 hover:bg-purple-900 text-amber-300 border border-amber-300/35 font-bold text-xs sm:text-sm shadow-lg btn-magic-shimmer"
+                  >
+                    Carregar mais lembranças (+{INITIAL_PAGE_SIZE})
+                  </button>
+                  {typeof totalPubCount === 'number' && (
+                    <p className="text-[11px] text-purple-900/65 mt-2">
+                      Mostrando {publications.length} de {totalPubCount} registros
+                    </p>
+                  )}
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
@@ -779,7 +853,7 @@ function MainPlatform() {
         </div>
       )}
 
-      {/* Lightbox ampliado */}
+      {/* Lightbox ampliado com vídeo otimizado 720p e foto 1600px */}
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
@@ -798,10 +872,13 @@ function MainPlatform() {
           >
             {lightboxItem.mediaType === 'video' ? (
               <video
-                src={lightboxItem.mediaUrl}
+                src={activeLightboxVideoUrl}
                 controls
                 autoPlay
                 playsInline
+                onError={() => {
+                  if (!lightboxRawVideo) setLightboxRawVideo(true);
+                }}
                 className="block max-w-[92vw] max-h-[72vh] w-auto h-auto object-contain rounded-2xl border-2 border-amber-300/45 shadow-2xl"
               />
             ) : (

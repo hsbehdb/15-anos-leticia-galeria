@@ -33,6 +33,9 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
 
   if (!isOpen) return null;
 
+  const maxVideoSizeMB = eventSettings?.maxVideoSizeMB || 25;
+  const maxVideoDurationSec = eventSettings?.maxVideoDurationSec || 20;
+
   const resetForm = () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setSelectedFile(null);
@@ -61,12 +64,12 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
     try {
       if (type === 'photo') {
         if (!file.type.startsWith('image/')) {
-          throw new Error('Selecione um arquivo de imagem válido (JPG, PNG, WEBP).');
+          throw new Error('Selecione um arquivo de imagem válido (JPG, PNG, WEBP, HEIC).');
         }
         if (file.size > 20 * 1024 * 1024) {
           throw new Error('A foto deve ter no máximo 20MB.');
         }
-        const compressed = await compressImage(file);
+        const compressed = await compressImage(file, 1600, 0.8);
         setSelectedFile(compressed);
         setMediaType('photo');
         setPreviewUrl(URL.createObjectURL(compressed));
@@ -74,9 +77,7 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
         if (!file.type.startsWith('video/')) {
           throw new Error('Selecione um arquivo de vídeo válido (MP4, MOV, WEBM).');
         }
-        const maxSizeMB = eventSettings?.maxVideoSizeMB || 50;
-        const maxDurationSec = eventSettings?.maxVideoDurationSec || 45;
-        await validateVideoFile(file, maxSizeMB, maxDurationSec);
+        await validateVideoFile(file, maxVideoSizeMB, maxVideoDurationSec);
         setSelectedFile(file);
         setMediaType('video');
         setPreviewUrl(URL.createObjectURL(file));
@@ -89,7 +90,7 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
   const uploadToCloudinary = (file, onProgress) => {
     return new Promise((resolve, reject) => {
       if (!isCloudinaryConfigured) {
-        reject(new Error('Armazenamento gratuito (Cloudinary) ainda não configurado na Vercel.'));
+        reject(new Error('Armazenamento (Cloudinary) ainda não configurado na Vercel.'));
         return;
       }
 
@@ -322,9 +323,9 @@ export function UploadModal({ isOpen, onClose, eventSettings, onEditUsername }) 
                 </button>
               </div>
 
-              <p className="text-[11px] text-center text-purple-300/75 pt-1">
-                Formatos aceitos: JPG, PNG, WEBP, MP4 e MOV • Vídeos até{' '}
-                {eventSettings?.maxVideoDurationSec || 45}s ({eventSettings?.maxVideoSizeMB || 50}MB).
+              <p className="text-[11px] text-center text-purple-200/80 pt-1 leading-relaxed">
+                Fotos otimizadas automaticamente • Vídeos curtos de até{' '}
+                <strong>{maxVideoDurationSec}s</strong> (máx. <strong>{maxVideoSizeMB}MB</strong>) para enviar rápido na festa.
               </p>
             </div>
           ) : (

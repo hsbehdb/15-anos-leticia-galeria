@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, Maximize2, Minimize2, Sparkles, Pause, QrCode } from 'lucide-react';
 import QRCode from 'qrcode';
 import { EnchantedBackground, EventTitleLogo } from './EnchantedArtwork';
-import { getDisplayImageUrl } from '../utils/mediaUtils';
+import { MediaThumb } from './MediaThumb';
+import { getDisplayImageUrl, getOptimizedVideoUrl } from '../utils/mediaUtils';
 
 export function TelaoMode({ publications, eventSettings, onExit }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [useRawVideo, setUseRawVideo] = useState(false);
   const videoRef = useRef(null);
 
   const visibleItems = publications.filter((p) => p.status === 'approved');
@@ -35,6 +37,10 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
   const currentItem = visibleItems[currentIndex] || null;
 
   useEffect(() => {
+    setUseRawVideo(false);
+  }, [currentItem?.id]);
+
+  useEffect(() => {
     if (mode === 'mosaic' || isPaused || visibleItems.length <= 1 || !currentItem) {
       return;
     }
@@ -42,7 +48,7 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
     if (currentItem.mediaType === 'video') {
       const fallbackTimer = setTimeout(() => {
         setCurrentIndex((prev) => (prev + 1) % visibleItems.length);
-      }, 45000);
+      }, 28000);
       return () => clearTimeout(fallbackTimer);
     }
 
@@ -66,6 +72,13 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
       // Alguns navegadores de TV já rodam em tela cheia
     }
   };
+
+  const activeVideoSrc =
+    currentItem?.mediaType === 'video'
+      ? useRawVideo
+        ? currentItem.mediaUrl
+        : getOptimizedVideoUrl(currentItem.mediaUrl, 720)
+      : '';
 
   return (
     <div className="fixed inset-0 z-50 bg-[#140826] text-white flex flex-col overflow-hidden select-none">
@@ -116,6 +129,7 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
             </p>
           </div>
         ) : mode === 'mosaic' ? (
+          /* No modo Mosaico, exibe capas JPG estáticas dos vídeos para economizar banda durante toda a festa */
           <div className="w-full h-full grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 overflow-hidden">
             {visibleItems.slice(0, 8).map((item) => (
               <div
@@ -123,22 +137,12 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
                 className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-purple-950/40 border border-amber-300/35 shadow-2xl flex flex-col animate-scale-in"
               >
                 <div className="flex-1 overflow-hidden">
-                  {item.mediaType === 'video' ? (
-                    <video
-                      src={item.mediaUrl}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={getDisplayImageUrl(item.mediaUrl)}
-                      alt={item.userName}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
+                  <MediaThumb
+                    item={item}
+                    className="w-full h-full object-cover"
+                    showPlayButton={item.mediaType === 'video'}
+                    playButtonSize="sm"
+                  />
                 </div>
                 <div className="px-3 sm:px-4 py-2 bg-gradient-to-t from-[#140826] via-[#140826]/90 to-transparent">
                   <p className="text-amber-300 font-bold text-xs sm:text-sm truncate">{item.userName}</p>
@@ -158,10 +162,14 @@ export function TelaoMode({ publications, eventSettings, onExit }) {
               {currentItem.mediaType === 'video' ? (
                 <video
                   ref={videoRef}
-                  src={currentItem.mediaUrl}
+                  src={activeVideoSrc}
                   autoPlay
                   muted
                   playsInline
+                  preload="auto"
+                  onError={() => {
+                    if (!useRawVideo) setUseRawVideo(true);
+                  }}
                   onEnded={() =>
                     setCurrentIndex((prev) => (prev + 1) % visibleItems.length)
                   }

@@ -21,7 +21,6 @@ export function EnchantedBackground({ compact = false, customCover = '' }) {
         }}
       />
 
-      {/* Estrelas e partículas douradas cintilantes */}
       <div className="absolute inset-0">
         {[
           { top: '7%', left: '14%', size: 4, delay: '0s' },
@@ -136,7 +135,6 @@ export function EnchantedBackground({ compact = false, customCover = '' }) {
 export function EventTitleLogo({ compact = false }) {
   return (
     <div className="relative text-center select-none animate-title-levitate py-1">
-      {/* Aura dourada suave atrás do nome */}
       {!compact && (
         <div
           aria-hidden="true"
